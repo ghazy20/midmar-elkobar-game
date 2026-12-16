@@ -7,10 +7,10 @@ permissions:
   contents: write
 
 env:
-  TAG: web-v0.3.2
+  TAG: web-v0.3.3
   GAME_HTML: midmar-al-kibar-3d.html
-  GAME_MD5: 0cfcd407fc76f922b90c9f7ac7af944a
-  GAME_SIZE: "34867606"
+  GAME_MD5: 48710b32e713f0df0333cf4979971928
+  GAME_SIZE: "33145202"
 
 jobs:
   build:
@@ -49,7 +49,7 @@ jobs:
             gh release download "$TAG" --pattern "$GAME_HTML" --dir .
           else
             echo "Assembling $GAME_HTML from repository chunks."
-            cat v032-a.bin v032-b.bin > "$GAME_HTML"
+            cat v033-a.bin v033-b.bin > "$GAME_HTML"
             SIZE=$(stat -c%s "$GAME_HTML")
             MD5=$(md5sum "$GAME_HTML" | cut -d' ' -f1)
             echo "assembled size=$SIZE md5=$MD5"
@@ -59,9 +59,9 @@ jobs:
             if gh release view "$TAG" >/dev/null 2>&1; then
               gh release upload "$TAG" "$GAME_HTML" --clobber
             elif git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-              gh release create "$TAG" --title "مضمار الكبار 3D — v0.3.2" --notes "$NOTES" "$GAME_HTML"
+              gh release create "$TAG" --title "مضمار الكبار 3D — v0.3.3" --notes "$NOTES" "$GAME_HTML"
             else
-              gh release create "$TAG" --target main --title "مضمار الكبار 3D — v0.3.2" --notes "$NOTES" "$GAME_HTML"
+              gh release create "$TAG" --target main --title "مضمار الكبار 3D — v0.3.3" --notes "$NOTES" "$GAME_HTML"
             fi
           fi
           stat -c%s "$GAME_HTML"
@@ -101,8 +101,8 @@ jobs:
                   applicationId 'com.ghazy.midmaralkibar'
                   minSdk 21
                   targetSdk 34
-                  versionCode 5
-                  versionName '0.3.2'
+                  versionCode 6
+                  versionName '0.3.3'
               }
 
               sourceSets {
@@ -283,13 +283,13 @@ jobs:
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           AAPT=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | head -n1 || true)
           if [ -n "$AAPT" ]; then "$AAPT" dump badging "$APK" | head -n 6 || true; fi
-          cp "$APK" "midmar-al-kibar-3d-v0.3.2-debug.apk"
+          cp "$APK" "midmar-al-kibar-3d-v0.3.3-debug.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: midmar-al-kibar-3d-apk
-          path: midmar-al-kibar-3d-v0.3.2-debug.apk
+          path: midmar-al-kibar-3d-v0.3.3-debug.apk
           if-no-files-found: error
 
       - name: Attach APK to the release
@@ -297,7 +297,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release upload "$TAG" midmar-al-kibar-3d-v0.3.2-debug.apk --clobber
+          gh release upload "$TAG" midmar-al-kibar-3d-v0.3.3-debug.apk --clobber
           gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size)"'
 
       - name: Commit the project files back to the repository
