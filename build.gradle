@@ -23,9 +23,19 @@ android {
         }
     }
 
+    signingConfigs {
+        fixed {
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: 'missing-keystore.p12')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: ''
+            keyAlias System.getenv('KEY_ALIAS') ?: 'midmar'
+            keyPassword System.getenv('KEY_PASSWORD') ?: ''
+        }
+    }
+
     buildTypes {
         debug {
             minifyEnabled false
+            signingConfig signingConfigs.fixed
         }
     }
 
