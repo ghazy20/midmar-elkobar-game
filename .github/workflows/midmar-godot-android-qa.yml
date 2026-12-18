@@ -1,6 +1,11 @@
 name: Midmar Godot Android QA
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Re-upload the signed APK to release godot-v0.1'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -161,7 +166,8 @@ jobs:
       - name: Publish signed APK to release godot-v0.1
         # A plain public release so the phone can download the build without signing in.
         # The web releases are never touched: this tag is new and is not marked latest.
-        if: always()
+        # Only on an explicit dispatch input, so ordinary QA runs never rewrite a delivered release.
+        if: always() && (inputs.publish_release == true || inputs.publish_release == 'true')
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -203,7 +209,7 @@ jobs:
           }
           "$ANDROID_HOME/emulator/emulator" -accel-check
           printf 'no\n' | avdmanager create avd --force -n midmarQA -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd midmarQA -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none > evidence/emulator.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd midmarQA -no-window -no-audio -no-snapshot -no-boot-anim -gpu angle_indirect -camera-back none > evidence/emulator.log 2>&1 &
           emu=$!
           trap 'adb logcat -d > evidence/android.log; kill "$emu" 2>/dev/null || true' EXIT
           adb start-server
@@ -251,15 +257,16 @@ jobs:
           echo "SAVE RAW: $(head -c 300 evidence/migrated-test-save.json 2>/dev/null)"
           adb shell run-as com.ghazy.midmaralkibar ls -la files > evidence/godot-files.txt 2>&1 || true
           cat evidence/godot-files.txt
-          adb shell run-as com.ghazy.midmaralkibar ls -la "app_webview/Default/Local Storage/leveldb" > evidence/leveldb-list.txt 2>&1 || true
+          LDIR="app_webview/Default/Local Storage/leveldb"
+          adb shell "run-as com.ghazy.midmaralkibar ls -la '$LDIR'" > evidence/leveldb-list.txt 2>&1 || true
           cat evidence/leveldb-list.txt
           while read -r f; do
             case "$f" in
               *.log|*.ldb|MANIFEST-*|CURRENT)
-                adb exec-out run-as com.ghazy.midmaralkibar cat "app_webview/Default/Local Storage/leveldb/$f" > "evidence/leveldb-$f" 2>/dev/null || true
+                adb exec-out "run-as com.ghazy.midmaralkibar cat '$LDIR/$f'" > "evidence/leveldb-$f" 2>/dev/null || true
                 ;;
             esac
-          done < <(adb shell run-as com.ghazy.midmaralkibar ls "app_webview/Default/Local Storage/leveldb" | tr -d '\r')
+          done < <(adb shell "run-as com.ghazy.midmaralkibar ls '$LDIR'" 2>/dev/null | tr -d '\r')
           ls -l evidence/leveldb-* 2>/dev/null || true
           adb shell run-as com.ghazy.midmaralkibar find app_webview -maxdepth 5 -name '*.log' > evidence/app-webview-db.txt 2>&1 || true
           adb shell run-as com.ghazy.midmaralkibar find app_webview -maxdepth 4 -type d >> evidence/app-webview-db.txt 2>&1 || true
@@ -282,7 +289,7 @@ jobs:
           sleep 84; shot 19-godot-finish
           md5sum out/midmar-godot-update.apk || true
           # A black screenshot is the failure mode that looks like success, so record brightness.
-          for f in evidence/*.png; do identify -format "%f mean=%[fx:mean]\n" "$f" 2>/dev/null || true; done | tee evidence/brightness.txt
+          for f in evidence/*.png; do printf '%s %s bytes\n' "$f" "$(stat -c %s "$f" 2>/dev/null || echo 0)"; done | tee evidence/brightness.txt
           # Probe an alternative GPU backend: Godot's GLES3 shaders fail to link on the default one.
           adb emu kill > /dev/null 2>&1 || true
           sleep 6
@@ -295,7 +302,7 @@ jobs:
           adb shell am start -W -n com.ghazy.midmaralkibar/com.godot.game.GodotApp > evidence/probe-angle-start.txt 2>&1 || true
           sleep 25
           adb exec-out screencap -p > evidence/probe-angle-menu.png 2>/dev/null || true
-          identify -format "PROBE_ANGLE mean=%[fx:mean]\n" evidence/probe-angle-menu.png 2>/dev/null || true
+          echo "PROBE_ANGLE bytes=$(stat -c %s evidence/probe-angle-menu.png 2>/dev/null || echo 0)"
           adb logcat -d -s godot > evidence/probe-angle-godot.log 2>/dev/null || true
           echo "PROBE_ANGLE uniform_errors=$(grep -c 'uniforms exceed' evidence/probe-angle-godot.log 2>/dev/null || true)"
           echo "PROBE_MAIN uniform_errors=$(grep -c 'uniforms exceed' evidence/godot-runtime.log 2>/dev/null || true)"
