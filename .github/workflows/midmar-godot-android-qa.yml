@@ -102,8 +102,21 @@ jobs:
           set -e
           tail -n 6 evidence/export.log
           echo "export exit code $rc"
-          test -s update-unsigned.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging update-unsigned.apk | grep -E "^package: name='com.ghazy.midmaralkibar' versionCode='26'"
+          # Godot resolves the export path relative to the project directory.
+          if [ ! -s project/update-unsigned.apk ]; then
+            echo "::error::export produced no project/update-unsigned.apk"
+            find . -maxdepth 3 -name '*.apk' -printf '%p %s\n' | head -20
+            exit 1
+          fi
+          mv project/update-unsigned.apk update-unsigned.apk
+          ls -l update-unsigned.apk
+          aapt2_bin="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          "$aapt2_bin" dump badging update-unsigned.apk > evidence/badging.txt 2>&1 || true
+          grep -E "^package: name='com.ghazy.midmaralkibar' versionCode='26'" evidence/badging.txt || {
+            echo "::error::APK badging mismatch"
+            head -3 evidence/badging.txt
+            exit 1
+          }
       - name: Sign with existing project key and verify certificate
         shell: bash
         env:
