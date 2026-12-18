@@ -70,9 +70,10 @@ jobs:
           godot=./Godot_v4.6.1-stable_linux.x86_64
           "$godot" --headless --editor --import --path project > evidence/import.log 2>&1
           ! grep -E 'SCRIPT ERROR|Parse Error|Error importing' evidence/import.log
-          "$godot" --headless --path project --export-release 'Android Update Unsigned' update-unsigned.apk
-          "$godot" --headless --path project --export-debug 'Android Upgrade Smoke Unsigned' smoke-unsigned.apk
-          test -s update-unsigned.apk -a -s smoke-unsigned.apk
+          # A universal test APK lets the emulator run the exact signed package delivered as the artifact.
+          sed -i '/^\[preset\.1\.options\]/,/^\[preset\.2\]/{s/^architectures\/x86_64=false$/architectures\/x86_64=true/;}' project/export_presets.cfg
+          "$godot" --headless --path project --export-debug 'Android Update Unsigned' update-unsigned.apk
+          test -s update-unsigned.apk
       - name: Sign with existing project key and verify certificate
         shell: bash
         env:
@@ -96,13 +97,8 @@ jobs:
           printf '%s' "$KS_B64" | base64 -d > "$key"
           unset KS_B64
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          for kind in update smoke; do
-            file=midmar-godot-${kind}.apk
-            dest=out/$file
-            if [ "$kind" = smoke ]; then dest=./$file; fi
-            "$signer" sign --ks "$key" --ks-key-alias midmar --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$dest" "$kind-unsigned.apk"
-            "$signer" verify --print-certs "$dest" | grep -F "certificate SHA-256 digest: $SIGNER_SHA256"
-          done
+          "$signer" sign --ks "$key" --ks-key-alias midmar --ks-pass env:KS_PASS --key-pass env:KS_PASS --out out/midmar-godot-update.apk update-unsigned.apk
+          "$signer" verify --print-certs out/midmar-godot-update.apk | grep -F "certificate SHA-256 digest: $SIGNER_SHA256"
           "$signer" verify --print-certs legacy.apk | grep -F "certificate SHA-256 digest: $SIGNER_SHA256"
           sha256sum out/midmar-godot-update.apk | tee out/SHA256SUMS
       - name: Upgrade in Android emulator and check saved progress
@@ -134,28 +130,50 @@ jobs:
             adb shell input tap "$x" "$y"
             sleep 2
           }
-          tap .1 .67
-          adb exec-out screencap -p > evidence/02-web-shop.png
-          tap .50 .75
+          shot() { adb exec-out screencap -p > "evidence/$1.png"; }
+          # Seed the actual WebView app through its normal UI, not a synthetic save file.
+          tap .1 .67; shot 02-web-shop
+          tap .50 .75       # Battery upgrade: 3,000 coins
+          tap .05 .055      # Back to menu
+          tap .10 .55       # Map
+          tap .52 .76       # Aswan: hard track
+          tap .045 .045     # Back to menu
+          tap .955 .085     # Settings
+          tap .50 .43       # Music off
+          tap .045 .18      # Back to menu
+          tap .53 .865      # Car selection
+          tap .50 .61       # Blue car
+          shot 03-web-garage-before-upgrade
           sleep 7
           adb shell am force-stop com.ghazy.midmaralkibar
-          adb install -r midmar-godot-smoke.apk
+          adb install -r out/midmar-godot-update.apk
           adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.ghazy.midmaralkibar | tail -1 | tr -d '\r' > activity.txt
           adb shell am start -W -n "$(cat activity.txt)" > evidence/godot-start.txt
-          sleep 11
-          adb exec-out screencap -p > evidence/03-godot-menu.png
+          sleep 2; shot 04-godot-splash
+          sleep 10; shot 05-godot-menu
           adb exec-out run-as com.ghazy.midmaralkibar cat files/midmar-save.json > evidence/migrated-test-save.json
           python3 - <<'PY'
           import json
           s=json.load(open('evidence/migrated-test-save.json'))
-          assert s['coins']==22000 and s['upg']['batt']==1, s
+          assert s['coins']==22000 and s['upg']['batt']==1 and s['track']=='hard', s
+          assert s['selCar']==1 and set(s['owned'])=={0,1,2}, s
+          assert s['set']['music'] is False and s['set']['sfx'] is True and s['set']['vibe'] is True, s
           PY
-          tap .10 .55
-          adb exec-out screencap -p > evidence/04-godot-map.png
-          tap .052 .055
-          tap .85 .64
-          sleep 11
-          adb exec-out screencap -p > evidence/05-godot-race.png
+          tap .10 .55; shot 06-godot-map; tap .052 .055
+          tap .10 .425; shot 07-godot-cups; tap .05 .189
+          tap .10 .67; shot 08-godot-shop; tap .05 .055
+          tap .345 .87; shot 09-godot-garage; tap .045 .065
+          tap .955 .085; shot 10-godot-settings; tap .065 .19
+          tap .53 .86; shot 11-godot-cars; tap .043 .043
+          tap .43 .86; shot 12-godot-tune; tap .047 .064
+          tap .635 .86; shot 13-godot-missions; tap .045 .040
+          tap .24 .86; shot 14-godot-results-menu; tap .054 .14
+          tap .10 .09; shot 15-godot-profile; tap .044 .04
+          tap .77 .081; shot 16-godot-wallet; tap .038 .084
+          tap .85 .64; shot 17-godot-race-intro
+          sleep 12; shot 18-godot-race
+          sleep 84; shot 19-godot-finish
+          md5sum out/midmar-godot-update.apk | tee out/MD5SUMS
           test -n "$(adb shell pidof com.ghazy.midmaralkibar)"
           adb logcat -d -s AndroidRuntime Godot godot > evidence/godot-runtime.log
           ! grep -Ei 'FATAL EXCEPTION|SCRIPT ERROR' evidence/godot-runtime.log
