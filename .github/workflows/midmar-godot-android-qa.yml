@@ -174,6 +174,9 @@ jobs:
           timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
           adb shell wm size 1080x2412
           adb shell input keyevent 82
+          # Android's "Viewing full screen" confirmation covers the game and eats taps.
+          adb shell settings put secure immersive_mode_confirmations confirmed || true
+          adb shell settings get secure immersive_mode_confirmations || true
           adb install legacy.apk
           adb shell am start -W -n com.ghazy.midmaralkibar/.MainActivity
           sleep 15
@@ -211,6 +214,16 @@ jobs:
           echo "SAVE RAW: $(head -c 300 evidence/migrated-test-save.json 2>/dev/null)"
           adb shell run-as com.ghazy.midmaralkibar ls -la files > evidence/godot-files.txt 2>&1 || true
           cat evidence/godot-files.txt
+          adb shell run-as com.ghazy.midmaralkibar ls -la "app_webview/Default/Local Storage/leveldb" > evidence/leveldb-list.txt 2>&1 || true
+          cat evidence/leveldb-list.txt
+          while read -r f; do
+            case "$f" in
+              *.log|*.ldb|MANIFEST-*|CURRENT)
+                adb exec-out run-as com.ghazy.midmaralkibar cat "app_webview/Default/Local Storage/leveldb/$f" > "evidence/leveldb-$f" 2>/dev/null || true
+                ;;
+            esac
+          done < <(adb shell run-as com.ghazy.midmaralkibar ls "app_webview/Default/Local Storage/leveldb" | tr -d '\r')
+          ls -l evidence/leveldb-* 2>/dev/null || true
           adb shell run-as com.ghazy.midmaralkibar find app_webview -maxdepth 5 -name '*.log' > evidence/app-webview-db.txt 2>&1 || true
           adb shell run-as com.ghazy.midmaralkibar find app_webview -maxdepth 4 -type d >> evidence/app-webview-db.txt 2>&1 || true
           cat evidence/app-webview-db.txt
@@ -231,6 +244,24 @@ jobs:
           sleep 12; shot 18-godot-race
           sleep 84; shot 19-godot-finish
           md5sum out/midmar-godot-update.apk | tee out/MD5SUMS
+          # A black screenshot is the failure mode that looks like success, so record brightness.
+          for f in evidence/*.png; do identify -format "%f mean=%[fx:mean]\n" "$f" 2>/dev/null || true; done | tee evidence/brightness.txt
+          # Probe an alternative GPU backend: Godot's GLES3 shaders fail to link on the default one.
+          adb emu kill > /dev/null 2>&1 || true
+          sleep 6
+          adb kill-server || true
+          "$ANDROID_HOME/emulator/emulator" -avd midmarQA -no-window -no-audio -no-snapshot -no-boot-anim -gpu angle_indirect -camera-back none > evidence/emulator-angle.log 2>&1 &
+          adb start-server
+          timeout 300 adb wait-for-device || true
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 2; done' || true
+          adb shell settings put secure immersive_mode_confirmations confirmed || true
+          adb shell am start -W -n com.ghazy.midmaralkibar/com.godot.game.GodotApp > evidence/probe-angle-start.txt 2>&1 || true
+          sleep 25
+          adb exec-out screencap -p > evidence/probe-angle-menu.png 2>/dev/null || true
+          identify -format "PROBE_ANGLE mean=%[fx:mean]\n" evidence/probe-angle-menu.png 2>/dev/null || true
+          adb logcat -d -s godot > evidence/probe-angle-godot.log 2>/dev/null || true
+          echo "PROBE_ANGLE uniform_errors=$(grep -c 'uniforms exceed' evidence/probe-angle-godot.log 2>/dev/null || true)"
+          echo "PROBE_MAIN uniform_errors=$(grep -c 'uniforms exceed' evidence/godot-runtime.log 2>/dev/null || true)"
           test -n "$(adb shell pidof com.ghazy.midmaralkibar)"
           adb logcat -d -s AndroidRuntime Godot godot > evidence/godot-runtime.log
           python3 - <<'PY'
