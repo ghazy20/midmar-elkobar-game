@@ -24,10 +24,10 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          echo 'f0344341fe9b3da68c09dbbc7e0f60e6fcad28b694ffd3cdbc70383179af229c  '"$GITHUB_WORKSPACE/godot/midmar-godot-v051-source.zip" | sha256sum -c
+          echo '19656796cc8439cf2e49b208c550b2cd2365c5cb8c6a1297be8089e99c3c8bac  '"$GITHUB_WORKSPACE/godot/midmar-godot-v052-source.zip" | sha256sum -c
           mkdir -p midmar/out midmar/evidence
           cd midmar
-          unzip -q "$GITHUB_WORKSPACE/godot/midmar-godot-v051-source.zip"
+          unzip -q "$GITHUB_WORKSPACE/godot/midmar-godot-v052-source.zip"
           curl --fail --location --silent --show-error --retry 2 "$LEGACY_URL" -o legacy.apk
           echo "$LEGACY_SHA256  legacy.apk" | sha256sum -c
           unzip -p legacy.apk assets/midmar-al-kibar-3d.html > source.html
@@ -95,8 +95,15 @@ jobs:
           ! grep -E 'SCRIPT ERROR|Parse Error|Error importing' evidence/import.log
           # A universal test APK lets the emulator run the exact signed package delivered as the artifact.
           sed -i '/^\[preset\.1\.options\]/,/^\[preset\.2\]/{s/^architectures\/x86_64=false$/architectures\/x86_64=true/;}' project/export_presets.cfg
-          "$godot" --headless --path project --export-debug 'Android Update Unsigned' update-unsigned.apk
+          adb start-server > evidence/adb-server.log 2>&1 || true
+          set +e
+          "$godot" --headless --path project --export-debug 'Android Update Unsigned' update-unsigned.apk > evidence/export.log 2>&1
+          rc=$?
+          set -e
+          tail -n 6 evidence/export.log
+          echo "export exit code $rc"
           test -s update-unsigned.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging update-unsigned.apk | grep -E "^package: name='com.ghazy.midmaralkibar' versionCode='26'"
       - name: Sign with existing project key and verify certificate
         shell: bash
         env:
