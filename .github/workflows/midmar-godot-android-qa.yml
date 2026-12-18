@@ -155,15 +155,23 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           command -v sdkmanager; command -v avdmanager; command -v adb
-          test -e /dev/kvm || { echo 'no /dev/kvm on this runner'; exit 1; }
+          test -e /dev/kvm || { echo '::error::no /dev/kvm on this runner'; exit 1; }
+          # The runner image ships the SDK tools but not the emulator package, so install it first.
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > evidence/sdk-licenses.log 2>&1 || true
+          sdkmanager --sdk_root="$ANDROID_HOME" --install 'emulator' 'platform-tools' 'system-images;android-35;google_apis;x86_64' > evidence/sdk-install.log 2>&1 || true
+          test -x "$ANDROID_HOME/emulator/emulator" || {
+            echo '::error::emulator binary still missing after install'
+            tail -n 25 evidence/sdk-install.log
+            exit 1
+          }
           "$ANDROID_HOME/emulator/emulator" -accel-check
-          sdkmanager --sdk_root="$ANDROID_HOME" --install 'system-images;android-35;google_apis;x86_64' 'emulator'
           printf 'no\n' | avdmanager create avd --force -n midmarQA -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
           "$ANDROID_HOME/emulator/emulator" -avd midmarQA -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none > evidence/emulator.log 2>&1 &
           emu=$!
           trap 'adb logcat -d > evidence/android.log; kill "$emu" 2>/dev/null || true' EXIT
-          timeout 220 adb wait-for-device
-          timeout 150 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          adb start-server
+          timeout 300 adb wait-for-device
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
           adb shell wm size 1080x2412
           adb shell input keyevent 82
           adb install legacy.apk
