@@ -24,10 +24,10 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          echo 'b129ae71c3b460d118e8f59f0268df6ceb7d65661983568b033611783d0b7b6c'"  $GITHUB_WORKSPACE/godot/midmar-godot-v050-qa-source.zip" | sha256sum -c
+          echo '67f015bb0c5719da97cfae99c31f951389e702eec17a6e02d3c5fed4e3c03517'"  $GITHUB_WORKSPACE/godot/midmar-godot-v050b-source.zip" | sha256sum -c
           mkdir -p midmar/out midmar/evidence
           cd midmar
-          unzip -q "$GITHUB_WORKSPACE/godot/midmar-godot-v050-qa-source.zip"
+          unzip -q "$GITHUB_WORKSPACE/godot/midmar-godot-v050b-source.zip"
           curl --fail --location --silent --show-error --retry 2 "$LEGACY_URL" -o legacy.apk
           echo "$LEGACY_SHA256  legacy.apk" | sha256sum -c
           unzip -p legacy.apk assets/midmar-al-kibar-3d.html > source.html
@@ -41,6 +41,7 @@ jobs:
               encoded = re.search('id="'+vid+'" src="data:video/mp4;base64,([A-Za-z0-9+/=]+)"', html).group(1)
               Path(name+'.mp4').write_bytes(b64decode(encoded, validate=True))
           PY
+          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
           mkdir -p project/assets/media
           for name in splash race; do
             ffmpeg -hide_banner -loglevel error -i "$name.mp4" -c:v libtheora -q:v 7 -c:a libvorbis -q:a 5 "project/assets/media/$name.ogv"
