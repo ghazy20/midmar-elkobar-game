@@ -24,10 +24,12 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          echo '19656796cc8439cf2e49b208c550b2cd2365c5cb8c6a1297be8089e99c3c8bac  '"$GITHUB_WORKSPACE/godot/midmar-godot-v052-source.zip" | sha256sum -c
+          # The source bundle carries the two original .ogv videos, so it is uploaded as ordered parts.
+          cat "$GITHUB_WORKSPACE"/godot/midmar-godot-v054-source.zip.part-* > src.zip
+          echo 'd8a14d08bd71fecc871456953fa59fced724b5fc4be8eb9c198162275034a335  src.zip' | sha256sum -c
           mkdir -p midmar/out midmar/evidence
           cd midmar
-          unzip -q "$GITHUB_WORKSPACE/godot/midmar-godot-v052-source.zip"
+          unzip -q "$RUNNER_TEMP/src.zip"
           curl --fail --location --silent --show-error --retry 2 "$LEGACY_URL" -o legacy.apk
           echo "$LEGACY_SHA256  legacy.apk" | sha256sum -c
           unzip -p legacy.apk assets/midmar-al-kibar-3d.html > source.html
