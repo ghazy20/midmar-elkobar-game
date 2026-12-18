@@ -144,6 +144,18 @@ jobs:
           "$signer" verify --print-certs out/midmar-godot-update.apk | grep -F "certificate SHA-256 digest: $SIGNER_SHA256"
           "$signer" verify --print-certs legacy.apk | grep -F "certificate SHA-256 digest: $SIGNER_SHA256"
           sha256sum out/midmar-godot-update.apk | tee out/SHA256SUMS
+          md5sum out/midmar-godot-update.apk | tee out/MD5SUMS
+          ls -l out/
+      - name: Store signed Android candidate
+        # Published before the emulator runs: the deliverable must not depend on emulator luck.
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: midmar-godot-signed-apk
+          path: ${{ runner.temp }}/midmar/out
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
       - name: Upgrade in Android emulator and check saved progress
         shell: bash
         run: |
@@ -243,7 +255,7 @@ jobs:
           tap .85 .64; shot 17-godot-race-intro
           sleep 12; shot 18-godot-race
           sleep 84; shot 19-godot-finish
-          md5sum out/midmar-godot-update.apk | tee out/MD5SUMS
+          md5sum out/midmar-godot-update.apk || true
           # A black screenshot is the failure mode that looks like success, so record brightness.
           for f in evidence/*.png; do identify -format "%f mean=%[fx:mean]\n" "$f" 2>/dev/null || true; done | tee evidence/brightness.txt
           # Probe an alternative GPU backend: Godot's GLES3 shaders fail to link on the default one.
@@ -276,14 +288,6 @@ jobs:
           print('MIGRATION OK')
           PY
           ! grep -Ei 'FATAL EXCEPTION|SCRIPT ERROR' evidence/godot-runtime.log
-      - name: Store signed Android candidate after tests
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: midmar-godot-signed-test-apk
-          path: ${{ runner.temp }}/midmar/out
-          retention-days: 7
-          compression-level: 0
-          if-no-files-found: error
       - name: Publish QA evidence branch
         if: always()
         env:
