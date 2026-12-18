@@ -9,7 +9,7 @@ concurrency:
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 32
+    timeout-minutes: 70
     env:
       SIGNER_SHA256: 8329e65eb0e5bb2ef09f973e5b36b50a12c78fc17b43e7ed57bf9fbb045568f7
       LEGACY_URL: https://github.com/ghazy20/midmar-elkobar-game/releases/download/web-v0.4.3/midmar-al-kibar-3d-v0.4.3-debug.apk
@@ -24,10 +24,10 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          echo '67f015bb0c5719da97cfae99c31f951389e702eec17a6e02d3c5fed4e3c03517'"  $GITHUB_WORKSPACE/godot/midmar-godot-v050b-source.zip" | sha256sum -c
+          echo 'f0344341fe9b3da68c09dbbc7e0f60e6fcad28b694ffd3cdbc70383179af229c  '"$GITHUB_WORKSPACE/godot/midmar-godot-v051-source.zip" | sha256sum -c
           mkdir -p midmar/out midmar/evidence
           cd midmar
-          unzip -q "$GITHUB_WORKSPACE/godot/midmar-godot-v050b-source.zip"
+          unzip -q "$GITHUB_WORKSPACE/godot/midmar-godot-v051-source.zip"
           curl --fail --location --silent --show-error --retry 2 "$LEGACY_URL" -o legacy.apk
           echo "$LEGACY_SHA256  legacy.apk" | sha256sum -c
           unzip -p legacy.apk assets/midmar-al-kibar-3d.html > source.html
@@ -54,8 +54,31 @@ jobs:
           unzip -q editor.zip
           mkdir -p "$HOME/.local/share/godot/export_templates/4.6.1.stable" "$HOME/.config/godot"
           unzip -jq templates.zip templates/android_release.apk templates/android_debug.apk -d "$HOME/.local/share/godot/export_templates/4.6.1.stable"
-          sdkmanager --install 'build-tools;35.0.0' 'platforms;android-35'
-          javahome="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          javahome="${JAVA_HOME_17_X64:-${JAVA_HOME:-}}"
+          test -x "$javahome/bin/java"
+          export JAVA_HOME="$javahome"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk"
+          sdk_bin="$sdk/cmdline-tools/latest/bin"
+          if [ ! -x "$sdk_bin/sdkmanager" ]; then
+            found=$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -print -quit 2>/dev/null || true)
+            if [ -n "$found" ]; then sdk_bin=$(dirname "$found"); else
+              curl -fsSL --retry 2 https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip -o sdkcli.zip
+              echo '004febf4fc1c08a429c3a8bb9811ce5b48c69652  sdkcli.zip' | sha1sum -c
+              unzip -q sdkcli.zip -d sdkcli
+              mkdir -p "$RUNNER_TEMP/midmar/sdk-bin"
+              mv sdkcli/cmdline-tools "$RUNNER_TEMP/midmar/sdk-bin/latest"
+              sdk_bin="$RUNNER_TEMP/midmar/sdk-bin/latest/bin"
+            fi
+          fi
+          export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
+          printf '%s\n' "$sdk_bin" "$sdk/platform-tools" "$sdk/emulator" >> "$GITHUB_PATH"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\nJAVA_HOME=%s\n' "$sdk" "$sdk" "$javahome" >> "$GITHUB_ENV"
+          set +o pipefail
+          yes | "$sdk_bin/sdkmanager" --sdk_root="$sdk" --licenses > evidence/sdk-licenses.log 2>&1 || true
+          set -o pipefail
+          "$sdk_bin/sdkmanager" --sdk_root="$sdk" --install 'platform-tools' 'build-tools;35.0.0' 'platforms;android-35'
+          "$sdk_bin/sdkmanager" --version | tee evidence/sdk-version.log
           cat > "$HOME/.config/godot/editor_settings-4.6.tres" <<SETTINGS
           [gd_resource type="EditorSettings" format=3]
           [resource]
@@ -111,8 +134,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-midmar-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          command -v sdkmanager; command -v avdmanager
-          sdkmanager --install 'system-images;android-35;google_apis;x86_64' 'emulator'
+          command -v sdkmanager; command -v avdmanager; command -v adb
+          test -e /dev/kvm || { echo 'no /dev/kvm on this runner'; exit 1; }
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          sdkmanager --sdk_root="$ANDROID_HOME" --install 'system-images;android-35;google_apis;x86_64' 'emulator'
           printf 'no\n' | avdmanager create avd --force -n midmarQA -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
           "$ANDROID_HOME/emulator/emulator" -avd midmarQA -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -camera-back none > evidence/emulator.log 2>&1 &
           emu=$!
