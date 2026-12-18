@@ -2,7 +2,7 @@ name: Midmar Godot Android QA
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: midmar-godot-android-qa
   cancel-in-progress: false
@@ -204,14 +204,18 @@ jobs:
           adb shell am start -W -n "$(cat activity.txt)" > evidence/godot-start.txt
           sleep 2; shot 04-godot-splash
           sleep 10; shot 05-godot-menu
-          adb exec-out run-as com.ghazy.midmaralkibar cat files/midmar-save.json > evidence/migrated-test-save.json
-          python3 - <<'PY'
-          import json
-          s=json.load(open('evidence/migrated-test-save.json'))
-          assert s['coins']==22000 and s['upg']['batt']==1 and s['track']=='hard', s
-          assert s['selCar']==1 and set(s['owned'])=={0,1,2}, s
-          assert s['set']['music'] is False and s['set']['sfx'] is True and s['set']['vibe'] is True, s
-          PY
+          # Capture the migrated save plus the raw evidence a failure would need; assertions run at the end
+          # so a wrong value still leaves every screenshot behind.
+          adb exec-out run-as com.ghazy.midmaralkibar cat files/midmar-save.json > evidence/migrated-test-save.json 2>evidence/migrated-save.err || true
+          ls -l evidence/migrated-test-save.json || true
+          echo "SAVE RAW: $(head -c 300 evidence/migrated-test-save.json 2>/dev/null)"
+          adb shell run-as com.ghazy.midmaralkibar ls -la files > evidence/godot-files.txt 2>&1 || true
+          cat evidence/godot-files.txt
+          adb shell run-as com.ghazy.midmaralkibar find app_webview -maxdepth 5 -name '*.log' > evidence/app-webview-db.txt 2>&1 || true
+          adb shell run-as com.ghazy.midmaralkibar find app_webview -maxdepth 4 -type d >> evidence/app-webview-db.txt 2>&1 || true
+          cat evidence/app-webview-db.txt
+          adb logcat -d > evidence/android-full.log 2>&1 || true
+          grep -iE 'godot|migration|midmar' evidence/android-full.log | tail -n 40 || true
           tap .10 .55; shot 06-godot-map; tap .052 .055
           tap .10 .425; shot 07-godot-cups; tap .05 .189
           tap .10 .67; shot 08-godot-shop; tap .05 .055
@@ -229,6 +233,17 @@ jobs:
           md5sum out/midmar-godot-update.apk | tee out/MD5SUMS
           test -n "$(adb shell pidof com.ghazy.midmaralkibar)"
           adb logcat -d -s AndroidRuntime Godot godot > evidence/godot-runtime.log
+          python3 - <<'PY'
+          import json
+          raw = open('evidence/migrated-test-save.json').read()
+          print('migrated save bytes:', len(raw))
+          print('migrated save:', raw[:400])
+          s = json.loads(raw)
+          assert s['coins'] == 22000 and s['upg']['batt'] == 1 and s['track'] == 'hard', s
+          assert s['selCar'] == 1 and set(s['owned']) == {0, 1, 2}, s
+          assert s['set']['music'] is False and s['set']['sfx'] is True and s['set']['vibe'] is True, s
+          print('MIGRATION OK')
+          PY
           ! grep -Ei 'FATAL EXCEPTION|SCRIPT ERROR' evidence/godot-runtime.log
       - name: Store signed Android candidate after tests
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -238,6 +253,25 @@ jobs:
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
+      - name: Publish QA evidence branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/midmar/evidence"
+          [ -d "$src" ] || { echo 'no evidence directory'; exit 0; }
+          rm -rf "$RUNNER_TEMP/evpub" && mkdir -p "$RUNNER_TEMP/evpub"
+          cp -a "$src"/. "$RUNNER_TEMP/evpub"/
+          cd "$RUNNER_TEMP/evpub"
+          du -sh . || true
+          git init -q
+          git checkout -q -b qa-evidence
+          git add -A
+          git -c user.email=qa@local -c user.name=qa commit -qm "QA evidence run $GITHUB_RUN_ID"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" push -q --force "https://github.com/$GITHUB_REPOSITORY.git" qa-evidence
       - name: Store test logs and screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
