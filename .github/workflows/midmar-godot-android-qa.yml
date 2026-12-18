@@ -158,6 +158,29 @@ jobs:
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
+      - name: Publish signed APK to release godot-v0.1
+        # A plain public release so the phone can download the build without signing in.
+        # The web releases are never touched: this tag is new and is not marked latest.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/midmar"
+          test -s out/midmar-godot-update.apk
+          cp out/midmar-godot-update.apk out/midmar-godot-v0.1.apk
+          md5sum out/midmar-godot-v0.1.apk | tee out/MD5SUMS.release
+          if gh release view godot-v0.1 --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload godot-v0.1 out/midmar-godot-v0.1.apk --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create godot-v0.1 out/midmar-godot-v0.1.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Midmar Godot v0.1" \
+              --notes "نسخة Godot للاختبار" \
+              --latest=false
+          fi
+          gh release view godot-v0.1 --repo "$GITHUB_REPOSITORY" --json url,tagName,assets --jq '.url, .tagName, (.assets[] | "\(.name) \(.size)")'
       - name: Upgrade in Android emulator and check saved progress
         shell: bash
         run: |
