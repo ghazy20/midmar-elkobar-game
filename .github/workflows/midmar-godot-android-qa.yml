@@ -245,11 +245,20 @@ jobs:
           shot 03-web-garage-before-upgrade
           sleep 7
           adb shell am force-stop com.ghazy.midmaralkibar
-          adb install -r out/midmar-godot-update.apk
+          # Incremental install replaces the package and drops its data, which would fake a migration failure.
+          adb install --no-streaming -r -d out/midmar-godot-update.apk
+          # The legacy WebView save must still be there right after the upgrade install.
+          LDIR="app_webview/Default/Local Storage/leveldb"
+          adb exec-out "run-as com.ghazy.midmaralkibar cat '$LDIR/000003.log'" > evidence/leveldb-after-install-000003.log 2>/dev/null || true
+          echo "LEVELDB_AFTER_INSTALL bytes=$(stat -c %s evidence/leveldb-after-install-000003.log 2>/dev/null || echo 0)"
+          if [ ! -s evidence/leveldb-after-install-000003.log ]; then
+            echo "::error::legacy WebView save is gone right after the upgrade install - the install wiped app data"
+            exit 1
+          fi
           adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.ghazy.midmaralkibar | tail -1 | tr -d '\r' > activity.txt
           adb shell am start -W -n "$(cat activity.txt)" > evidence/godot-start.txt
-          sleep 2; shot 04-godot-splash
-          sleep 10; shot 05-godot-menu
+          sleep 20; shot 04-godot-splash
+          sleep 18; shot 05-godot-menu
           # Capture the migrated save plus the raw evidence a failure would need; assertions run at the end
           # so a wrong value still leaves every screenshot behind.
           adb exec-out run-as com.ghazy.midmaralkibar cat files/midmar-save.json > evidence/migrated-test-save.json 2>evidence/migrated-save.err || true
