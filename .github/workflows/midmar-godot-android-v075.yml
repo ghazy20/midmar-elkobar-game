@@ -267,7 +267,7 @@ jobs:
           cp out/midmar-godot-update.apk "$asset"
           md5sum "$asset" | tee out/MD5SUMS.release
           set +e
-          git ls-remote --exit-code origin "refs/tags/$tag" > evidence/tag-check.txt
+          git -C "$GITHUB_WORKSPACE" ls-remote --exit-code origin "refs/tags/$tag" > evidence/tag-check.txt
           tag_status=$?
           set -e
           if [ "$tag_status" -eq 0 ]; then
