@@ -62,7 +62,7 @@ jobs:
           grep -q 'LANE_H' project/circuit_build.gd
           grep -q 'crowd_spots' project/circuit_build.gd
           # Android needs a higher versionCode to install over the previous build.
-          sed -i 's|^version/code=38$|version/code=39|; s|^version/name="0.6.2"$|version/name="0.6.3"|; s|^version/name="0.6.2-qa"$|version/name="0.6.3-qa"|' project/export_presets.cfg
+          sed -i 's|^version/code=37$|version/code=39|; s|^version/name="0.6.1"$|version/name="0.6.3"|; s|^version/name="0.6.1-qa"$|version/name="0.6.3-qa"|' project/export_presets.cfg
           grep -q 'version/code=39' project/export_presets.cfg
           grep -q 'version/name="0.6.3"' project/export_presets.cfg
           test "$(grep -c 'version/code=38' project/export_presets.cfg || true)" = "0"
