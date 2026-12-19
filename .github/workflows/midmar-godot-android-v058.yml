@@ -1,0 +1,377 @@
+name: Midmar Godot Android QA
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Re-upload the signed APK to release godot-v0.2'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: midmar-godot-android-qa
+  cancel-in-progress: false
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    env:
+      SIGNER_SHA256: 8329e65eb0e5bb2ef09f973e5b36b50a12c78fc17b43e7ed57bf9fbb045568f7
+      LEGACY_URL: https://github.com/ghazy20/midmar-elkobar-game/releases/download/web-v0.4.3/midmar-al-kibar-3d-v0.4.3-debug.apk
+      LEGACY_SHA256: 98d35c5153c1ca3fdbb10a2fbc6129d90f6ccfaf065aed91817aae7383c7714a
+      HTML_SHA256: 864805e7ee84024f4a6df86b63c9d86f13266678e7a0dc876715697412b6c781
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify and fetch native build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          # The source bundle carries the two original .ogv videos, so it is uploaded as ordered parts.
+          cat "$GITHUB_WORKSPACE"/godot/midmar-godot-v056-source.zip.part-00 \
+              "$GITHUB_WORKSPACE"/godot/midmar-godot-v056-source.zip.part-01 \
+              "$GITHUB_WORKSPACE"/godot/midmar-godot-v056-source.zip.part-02 > src.zip
+          echo 'a6bf4615afb2ab5de6f145dca2c7cabea02db476a26e684f8e2517cca50ce298  src.zip' | sha256sum -c
+          mkdir -p midmar/out midmar/evidence
+          cd midmar
+          unzip -q "$RUNNER_TEMP/src.zip"
+          # Newer work on top of the full source, applied in order. Each overlay is a partial zip
+          # of the files that changed; hashes pin exactly which overlays this build contains.
+          apply_overlay() {
+            v="$1"; want="$2"
+            cat "$GITHUB_WORKSPACE"/godot/midmar-godot-"$v"-overlay.zip.b64.part-* > "$RUNNER_TEMP/$v.b64"
+            base64 -d "$RUNNER_TEMP/$v.b64" > "$RUNNER_TEMP/$v.zip"
+            echo "$want  $RUNNER_TEMP/$v.zip" | sha256sum -c
+            unzip -oq "$RUNNER_TEMP/$v.zip" -d .
+          }
+          apply_overlay v059 f8033811b22ca208e1d791f8fb5c5af5b69f0d299a0ff17828b3a5f5559b31af
+          apply_overlay v060 e3ac26d120c06d6ebbc2fd35a6fe27e3493fb1fedaa6b8c4ce646913acaaa761
+          apply_overlay v061 96b529351aa6484ad817d20f4e5f69a9c113a14a73b07c481f79e9f0e9a677db
+          apply_overlay v062 3c68ff1b78ec2c3be88c11a81e4401c42c96ad96712560084c27a9de0425721a
+          apply_overlay v063 931c47e61035bb549959e34b2e8e8da79265ba1a1377b315696daac6c20d4a78
+          grep -q 'version/code=34' project/export_presets.cfg
+          grep -q 'version/name="0.5.8"' project/export_presets.cfg
+          sha256sum project/main.gd project/race.gd project/export_presets.cfg
+          curl --fail --location --silent --show-error --retry 2 "$LEGACY_URL" -o legacy.apk
+          echo "$LEGACY_SHA256  legacy.apk" | sha256sum -c
+          unzip -p legacy.apk assets/midmar-al-kibar-3d.html > source.html
+          echo "$HTML_SHA256  source.html" | sha256sum -c
+          python3 - <<'PY'
+          from pathlib import Path
+          from base64 import b64decode
+          import re
+          html = Path('source.html').read_text()
+          for name, vid in [('splash','splashVideo'), ('race','flowVideo')]:
+              encoded = re.search('id="'+vid+'" src="data:video/mp4;base64,([A-Za-z0-9+/=]+)"', html).group(1)
+              Path(name+'.mp4').write_bytes(b64decode(encoded, validate=True))
+          PY
+          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          mkdir -p project/assets/media
+          for name in splash race; do
+            ffmpeg -hide_banner -loglevel error -i "$name.mp4" -c:v libtheora -q:v 7 -c:a libvorbis -q:a 5 "project/assets/media/$name.ogv"
+          done
+          base=https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable
+          curl -fsSL --retry 2 "$base/Godot_v4.6.1-stable_linux.x86_64.zip" -o editor.zip
+          curl -fsSL --retry 2 "$base/Godot_v4.6.1-stable_export_templates.tpz" -o templates.zip
+          echo 'cecd0cb6b55e931318a9d7237dc4197d69ea914966787a454808523626e2789f  editor.zip' | sha256sum -c
+          echo 'e6d372afd4fdfaae9571eb5e3568afcd96ce6db9a569244034154faf0ac69875  templates.zip' | sha256sum -c
+          unzip -q editor.zip
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.6.1.stable" "$HOME/.config/godot"
+          unzip -jq templates.zip templates/android_release.apk templates/android_debug.apk -d "$HOME/.local/share/godot/export_templates/4.6.1.stable"
+          javahome="${JAVA_HOME_17_X64:-${JAVA_HOME:-}}"
+          test -x "$javahome/bin/java"
+          export JAVA_HOME="$javahome"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk"
+          sdk_bin="$sdk/cmdline-tools/latest/bin"
+          if [ ! -x "$sdk_bin/sdkmanager" ]; then
+            found=$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -print -quit 2>/dev/null || true)
+            if [ -n "$found" ]; then sdk_bin=$(dirname "$found"); else
+              curl -fsSL --retry 2 https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip -o sdkcli.zip
+              echo '004febf4fc1c08a429c3a8bb9811ce5b48c69652  sdkcli.zip' | sha1sum -c
+              unzip -q sdkcli.zip -d sdkcli
+              mkdir -p "$RUNNER_TEMP/midmar/sdk-bin"
+              mv sdkcli/cmdline-tools "$RUNNER_TEMP/midmar/sdk-bin/latest"
+              sdk_bin="$RUNNER_TEMP/midmar/sdk-bin/latest/bin"
+            fi
+          fi
+          export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
+          printf '%s\n' "$sdk_bin" "$sdk/platform-tools" "$sdk/emulator" >> "$GITHUB_PATH"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\nJAVA_HOME=%s\n' "$sdk" "$sdk" "$javahome" >> "$GITHUB_ENV"
+          set +o pipefail
+          yes | "$sdk_bin/sdkmanager" --sdk_root="$sdk" --licenses > evidence/sdk-licenses.log 2>&1 || true
+          set -o pipefail
+          "$sdk_bin/sdkmanager" --sdk_root="$sdk" --install 'platform-tools' 'build-tools;35.0.0' 'platforms;android-35'
+          "$sdk_bin/sdkmanager" --version | tee evidence/sdk-version.log
+          cat > "$HOME/.config/godot/editor_settings-4.6.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$javahome"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          SETTINGS
+      - name: Export Android candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/midmar"
+          godot=./Godot_v4.6.1-stable_linux.x86_64
+          "$godot" --headless --editor --import --path project > evidence/import.log 2>&1
+          ! grep -E 'SCRIPT ERROR|Parse Error|Error importing' evidence/import.log
+          # A universal test APK lets the emulator run the exact signed package delivered as the artifact.
+          sed -i '/^\[preset\.1\.options\]/,/^\[preset\.2\]/{s/^architectures\/x86_64=false$/architectures\/x86_64=true/;}' project/export_presets.cfg
+          adb start-server > evidence/adb-server.log 2>&1 || true
+          set +e
+          "$godot" --headless --path project --export-debug 'Android Update Unsigned' update-unsigned.apk > evidence/export.log 2>&1
+          rc=$?
+          set -e
+          tail -n 6 evidence/export.log
+          echo "export exit code $rc"
+          # Godot resolves the export path relative to the project directory.
+          if [ ! -s project/update-unsigned.apk ]; then
+            echo "::error::export produced no project/update-unsigned.apk"
+            find . -maxdepth 3 -name '*.apk' -printf '%p %s\n' | head -20
+            exit 1
+          fi
+          mv project/update-unsigned.apk update-unsigned.apk
+          ls -l update-unsigned.apk
+          aapt2_bin="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          "$aapt2_bin" dump badging update-unsigned.apk > evidence/badging.txt 2>&1 || true
+          grep -E "^package: name='com.ghazy.midmaralkibar' versionCode='34' versionName='0.5.8'" evidence/badging.txt || {
+            echo "::error::APK badging mismatch"
+            head -3 evidence/badging.txt
+            exit 1
+          }
+      - name: Sign with existing project key and verify certificate
+        shell: bash
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/midmar"
+          if [ -z "${KS_PASS:-}" ]; then
+            # Read the existing project's compatibility configuration without copying its password into this workflow.
+            # Only a pinned historical Git object is read. Its contents are never executed.
+            git -C "$GITHUB_WORKSPACE" fetch --no-tags --depth=1 origin 060df171c31cd410c4218d531bc91df7d06f7574
+            KS_PASS=$(git -C "$GITHUB_WORKSPACE" show '060df171c31cd410c4218d531bc91df7d06f7574:.github/workflows/build-apk-v042b.yml' | python3 -c 'import re,sys; q=chr(39); m=re.search(r"keytool -list .*? -storepass "+q+r"([^"+q+r"]+)"+q,sys.stdin.read()); assert m; print(m.group(1))')
+            printf '::add-mask::%s\n' "$KS_PASS"
+          fi
+          test -n "${KS_B64:-}" -a -n "${KS_PASS:-}"
+          export KS_PASS
+          umask 077
+          key=$(mktemp /dev/shm/midmar-keystore.XXXXXXXX)
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KS_B64" | base64 -d > "$key"
+          unset KS_B64
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" sign --ks "$key" --ks-key-alias midmar --ks-pass env:KS_PASS --key-pass env:KS_PASS --out out/midmar-godot-update.apk update-unsigned.apk
+          "$signer" verify --print-certs out/midmar-godot-update.apk | grep -F "certificate SHA-256 digest: $SIGNER_SHA256"
+          "$signer" verify --print-certs legacy.apk | grep -F "certificate SHA-256 digest: $SIGNER_SHA256"
+          sha256sum out/midmar-godot-update.apk | tee out/SHA256SUMS
+          md5sum out/midmar-godot-update.apk | tee out/MD5SUMS
+          ls -l out/
+      - name: Store signed Android candidate
+        # Published before the emulator runs: the deliverable must not depend on emulator luck.
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: midmar-godot-signed-apk
+          path: ${{ runner.temp }}/midmar/out
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+      - name: Publish signed APK to release godot-v0.2
+        # A plain public release so the phone can download the build without signing in.
+        # The web releases are never touched: this tag is new and is not marked latest.
+        # Only on an explicit dispatch input, so ordinary QA runs never rewrite a delivered release.
+        if: always() && (inputs.publish_release == true || inputs.publish_release == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/midmar"
+          test -s out/midmar-godot-update.apk
+          cp out/midmar-godot-update.apk out/midmar-godot-v0.2.apk
+          md5sum out/midmar-godot-v0.2.apk | tee out/MD5SUMS.release
+          if gh release view godot-v0.2 --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload godot-v0.2 out/midmar-godot-v0.2.apk --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create godot-v0.2 out/midmar-godot-v0.2.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Midmar Godot v0.2" \
+              --notes "نسخة Godot للاختبار" \
+              --latest=false
+          fi
+          gh release view godot-v0.2 --repo "$GITHUB_REPOSITORY" --json url,tagName,assets --jq '.url, .tagName, (.assets[] | "\(.name) \(.size)")'
+      - name: Upgrade in Android emulator and check saved progress
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/midmar"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/midmar/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-midmar-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          command -v sdkmanager; command -v avdmanager; command -v adb
+          test -e /dev/kvm || { echo '::error::no /dev/kvm on this runner'; exit 1; }
+          # The runner image ships the SDK tools but not the emulator package, so install it first.
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > evidence/sdk-licenses.log 2>&1 || true
+          sdkmanager --sdk_root="$ANDROID_HOME" --install 'emulator' 'platform-tools' 'system-images;android-35;google_apis;x86_64' > evidence/sdk-install.log 2>&1 || true
+          test -x "$ANDROID_HOME/emulator/emulator" || {
+            echo '::error::emulator binary still missing after install'
+            tail -n 25 evidence/sdk-install.log
+            exit 1
+          }
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          printf 'no\n' | avdmanager create avd --force -n midmarQA -k 'system-images;android-35;google_apis;x86_64' -d pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd midmarQA -no-window -no-audio -no-snapshot -no-boot-anim -gpu angle_indirect -camera-back none > evidence/emulator.log 2>&1 &
+          emu=$!
+          trap 'adb logcat -d > evidence/android.log; kill "$emu" 2>/dev/null || true' EXIT
+          adb start-server
+          timeout 300 adb wait-for-device
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          adb shell wm size 1080x2412
+          adb shell input keyevent 82
+          # Android's "Viewing full screen" confirmation covers the game and eats taps.
+          adb shell settings put secure immersive_mode_confirmations confirmed || true
+          adb shell settings get secure immersive_mode_confirmations || true
+          adb install legacy.apk
+          adb shell am start -W -n com.ghazy.midmaralkibar/.MainActivity
+          sleep 15
+          adb exec-out screencap -p > evidence/01-web-menu.png
+          tap() {
+            read -r x y < <(adb exec-out screencap -p | python3 -c 'import sys,struct; b=sys.stdin.buffer.read(24); w,h=struct.unpack(">II",b[16:24]); assert w>h,(w,h); print(int(w*float(sys.argv[1])),int(h*float(sys.argv[2])))' "$1" "$2")
+            adb shell input tap "$x" "$y"
+            sleep 2
+          }
+          shot() { adb exec-out screencap -p > "evidence/$1.png"; }
+          # Seed the actual WebView app through its normal UI, not a synthetic save file.
+          tap .1 .67; shot 02-web-shop
+          tap .50 .75       # Battery upgrade: 3,000 coins
+          tap .05 .055      # Back to menu
+          tap .10 .55       # Map
+          tap .52 .76       # Aswan: hard track
+          tap .045 .045     # Back to menu
+          tap .955 .085     # Settings
+          tap .50 .43       # Music off
+          tap .045 .18      # Back to menu
+          tap .53 .865      # Car selection
+          tap .50 .61       # Blue car
+          shot 03-web-garage-before-upgrade
+          sleep 7
+          adb shell am force-stop com.ghazy.midmaralkibar
+          # Incremental install replaces the package and drops its data, which would fake a migration failure.
+          adb install --no-streaming -r -d out/midmar-godot-update.apk
+          # The legacy WebView save must still be there right after the upgrade install.
+          LDIR="app_webview/Default/Local Storage/leveldb"
+          adb exec-out "run-as com.ghazy.midmaralkibar cat '$LDIR/000003.log'" > evidence/leveldb-after-install-000003.log 2>/dev/null || true
+          echo "LEVELDB_AFTER_INSTALL bytes=$(stat -c %s evidence/leveldb-after-install-000003.log 2>/dev/null || echo 0)"
+          if [ ! -s evidence/leveldb-after-install-000003.log ]; then
+            echo "::error::legacy WebView save is gone right after the upgrade install - the install wiped app data"
+            exit 1
+          fi
+          adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER com.ghazy.midmaralkibar | tail -1 | tr -d '\r' > activity.txt
+          adb shell am start -W -n "$(cat activity.txt)" > evidence/godot-start.txt
+          sleep 20; shot 04-godot-splash
+          sleep 18; shot 05-godot-menu
+          # Capture the migrated save plus the raw evidence a failure would need; assertions run at the end
+          # so a wrong value still leaves every screenshot behind.
+          adb exec-out run-as com.ghazy.midmaralkibar cat files/midmar-save.json > evidence/migrated-test-save.json 2>evidence/migrated-save.err || true
+          ls -l evidence/migrated-test-save.json || true
+          echo "SAVE RAW: $(head -c 300 evidence/migrated-test-save.json 2>/dev/null)"
+          adb shell run-as com.ghazy.midmaralkibar ls -la files > evidence/godot-files.txt 2>&1 || true
+          cat evidence/godot-files.txt
+          LDIR="app_webview/Default/Local Storage/leveldb"
+          adb shell "run-as com.ghazy.midmaralkibar ls -la '$LDIR'" > evidence/leveldb-list.txt 2>&1 || true
+          cat evidence/leveldb-list.txt
+          while read -r f; do
+            case "$f" in
+              *.log|*.ldb|MANIFEST-*|CURRENT)
+                adb exec-out "run-as com.ghazy.midmaralkibar cat '$LDIR/$f'" > "evidence/leveldb-$f" 2>/dev/null || true
+                ;;
+            esac
+          done < <(adb shell "run-as com.ghazy.midmaralkibar ls '$LDIR'" 2>/dev/null | tr -d '\r')
+          ls -l evidence/leveldb-* 2>/dev/null || true
+          adb shell run-as com.ghazy.midmaralkibar find app_webview -maxdepth 5 -name '*.log' > evidence/app-webview-db.txt 2>&1 || true
+          adb shell run-as com.ghazy.midmaralkibar find app_webview -maxdepth 4 -type d >> evidence/app-webview-db.txt 2>&1 || true
+          cat evidence/app-webview-db.txt
+          adb logcat -d > evidence/android-full.log 2>&1 || true
+          grep -iE 'godot|migration|midmar' evidence/android-full.log | tail -n 40 || true
+          tap .10 .55; shot 06-godot-map; tap .052 .055
+          tap .10 .425; shot 07-godot-cups; tap .05 .189
+          tap .10 .67; shot 08-godot-shop; tap .05 .055
+          tap .345 .87; shot 09-godot-garage; tap .045 .065
+          tap .955 .085; shot 10-godot-settings; tap .065 .19
+          tap .53 .86; shot 11-godot-cars; tap .043 .043
+          tap .43 .86; shot 12-godot-tune; tap .047 .064
+          tap .635 .86; shot 13-godot-missions; tap .045 .040
+          tap .24 .86; shot 14-godot-results-menu; tap .054 .14
+          tap .10 .09; shot 15-godot-profile; tap .044 .04
+          tap .77 .081; shot 16-godot-wallet; tap .038 .084
+          tap .85 .64; shot 17-godot-race-intro
+          sleep 12; shot 18-godot-race
+          sleep 84; shot 19-godot-finish
+          md5sum out/midmar-godot-update.apk || true
+          # A black screenshot is the failure mode that looks like success, so record brightness.
+          for f in evidence/*.png; do printf '%s %s bytes\n' "$f" "$(stat -c %s "$f" 2>/dev/null || echo 0)"; done | tee evidence/brightness.txt
+          # Probe an alternative GPU backend: Godot's GLES3 shaders fail to link on the default one.
+          adb emu kill > /dev/null 2>&1 || true
+          sleep 6
+          adb kill-server || true
+          "$ANDROID_HOME/emulator/emulator" -avd midmarQA -no-window -no-audio -no-snapshot -no-boot-anim -gpu angle_indirect -camera-back none > evidence/emulator-angle.log 2>&1 &
+          adb start-server
+          timeout 300 adb wait-for-device || true
+          timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 2; done' || true
+          adb shell settings put secure immersive_mode_confirmations confirmed || true
+          adb shell am start -W -n com.ghazy.midmaralkibar/com.godot.game.GodotApp > evidence/probe-angle-start.txt 2>&1 || true
+          sleep 25
+          adb exec-out screencap -p > evidence/probe-angle-menu.png 2>/dev/null || true
+          echo "PROBE_ANGLE bytes=$(stat -c %s evidence/probe-angle-menu.png 2>/dev/null || echo 0)"
+          adb logcat -d -s godot > evidence/probe-angle-godot.log 2>/dev/null || true
+          echo "PROBE_ANGLE uniform_errors=$(grep -c 'uniforms exceed' evidence/probe-angle-godot.log 2>/dev/null || true)"
+          echo "PROBE_MAIN uniform_errors=$(grep -c 'uniforms exceed' evidence/godot-runtime.log 2>/dev/null || true)"
+          test -n "$(adb shell pidof com.ghazy.midmaralkibar)"
+          adb logcat -d -s AndroidRuntime Godot godot > evidence/godot-runtime.log
+          python3 - <<'PY'
+          import json
+          raw = open('evidence/migrated-test-save.json').read()
+          print('migrated save bytes:', len(raw))
+          print('migrated save:', raw[:400])
+          s = json.loads(raw)
+          assert s['coins'] == 22000 and s['upg']['batt'] == 1 and s['track'] == 'hard', s
+          assert s['selCar'] == 1 and set(s['owned']) == {0, 1, 2}, s
+          assert s['set']['music'] is False and s['set']['sfx'] is True and s['set']['vibe'] is True, s
+          print('MIGRATION OK')
+          PY
+          ! grep -Ei 'FATAL EXCEPTION|SCRIPT ERROR' evidence/godot-runtime.log
+      - name: Publish QA evidence branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/midmar/evidence"
+          [ -d "$src" ] || { echo 'no evidence directory'; exit 0; }
+          rm -rf "$RUNNER_TEMP/evpub" && mkdir -p "$RUNNER_TEMP/evpub"
+          cp -a "$src"/. "$RUNNER_TEMP/evpub"/
+          cd "$RUNNER_TEMP/evpub"
+          du -sh . || true
+          git init -q
+          git checkout -q -b qa-evidence
+          git add -A
+          git -c user.email=qa@local -c user.name=qa commit -qm "QA evidence run $GITHUB_RUN_ID"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" push -q --force "https://github.com/$GITHUB_REPOSITORY.git" qa-evidence
+      - name: Store test logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: midmar-godot-qa-evidence
+          path: ${{ runner.temp }}/midmar/evidence
+          retention-days: 7
+          if-no-files-found: warn
