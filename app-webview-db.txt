@@ -1,0 +1,17 @@
+app_webview/Default/Local Storage/leveldb/000003.log
+app_webview/Default/shared_proto_db/metadata/000003.log
+app_webview/Default/shared_proto_db/000003.log
+app_webview/Default/Session Storage/000003.log
+app_webview
+app_webview/Default
+app_webview/Default/Local Storage
+app_webview/Default/Local Storage/leveldb
+app_webview/Default/PersistentOriginTrials
+app_webview/Default/Shared Dictionary
+app_webview/Default/Shared Dictionary/cache
+app_webview/Default/Shared Dictionary/cache/index-dir
+app_webview/Default/blob_storage
+app_webview/Default/blob_storage/0527bd75-ec5d-4dd6-a821-a314f326bd31
+app_webview/Default/shared_proto_db
+app_webview/Default/shared_proto_db/metadata
+app_webview/Default/Session Storage

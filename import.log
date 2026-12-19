@@ -1,0 +1,683 @@
+Godot Engine v4.6.1.stable.official.14d19694e - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (5 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (159 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | crowd0.png[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | crowd1.png[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | crowd2.png[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | crowd_gen.png[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | menu-crowd.jpg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | cars.jpg[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | coins.jpg[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | cups.jpg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | garagePage.jpg[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | map.jpg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | menu.jpg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | menu_ultra.jpg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | missions.jpg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | profile.jpg[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | resultsPage.jpg[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | settings.jpg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | shop.jpg[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | tune.jpg[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | cheer.wav[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | comm_crash.wav[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | comm_lastlap.wav[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | comm_nitro.wav[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | comm_overtake.wav[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | comm_position.wav[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | crowd_loop.wav[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | wind.wav[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | easy.glb[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | easy_0.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | easy_1.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | easy_2.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | easy_3.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | easy_4.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | easy_5.png[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | easy_6.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | easy_7.png[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | easy_8.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | easy_9.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | easy_10.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | easy_11.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | easy_12.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | easy_13.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | easy_14.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | easy_15.png[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | easy_16.png[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | easy_17.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | easy_18.png[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | hard.glb[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | hard_0.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | hard_1.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | hard_2.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | hard_3.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | hard_4.png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | hard_5.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | hard_6.png[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | hard_7.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | hard_8.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | hard_9.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | hard_10.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | hard_11.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | hard_12.png[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | hard_13.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | hard_14.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | hard_15.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | hard_16.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | hard_17.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | hard_18.png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | hard_19.png[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | hard_20.png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | hard_21.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | medium.glb[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | medium_0.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | medium_1.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | medium_2.png[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | medium_3.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | medium_4.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | medium_5.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | medium_6.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | medium_7.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | medium_8.png[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | medium_9.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | medium_10.png[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | medium_11.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | medium_12.png[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | medium_13.png[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | medium_14.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | medium_15.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | medium_16.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | medium_17.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | medium_18.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | medium_19.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | medium_20.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | cheering-female.glb[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | cheering-female_0.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | cheering-female_1.png[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | cheering-female_2.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | cheering-female_3.png[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | child-cheering.glb[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | child-cheering_0.jpg[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | child-cheering_1.jpg[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | child-cheering_2.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | child-cheering_3.png[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | low-detail-crowd.glb[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | low-detail-crowd_0.jpg[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | man-sitting.glb[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | man-sitting_0.png[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | man-sitting_1.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | man-sitting_2.png[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | man-sitting_3.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | man-sitting_4.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | man-sitting_5.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | man-sitting_6.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | man-sitting_7.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | man-sitting_8.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | man-sitting_9.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | man-sitting_10.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | man-sitting_11.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | man-sitting_12.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | man-sitting_13.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | man-sitting_14.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | sitting-man.glb[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | sitting-man_0.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | sitting-man_1.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | sitting-man_2.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | sitting-man_3.png[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | car0_native.glb[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | car0_native_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_basecolor.jpg[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | car0_native_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_normal.png[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | car0_native_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_rm.jpg[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | car0_running.glb[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | car0_running_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_basecolor.jpg[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | car0_running_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_normal.png[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | car0_running_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_rm.jpg[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | car1_native.glb[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | car1_native_blue_racing_car_3d_model_basecolor.jpg[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | car1_native_blue_racing_car_3d_model_normal.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | car1_native_blue_racing_car_3d_model_rm.jpg[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | car1_running.glb[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | car1_running_blue_racing_car_3d_model_basecolor.jpg[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | car1_running_blue_racing_car_3d_model_normal.png[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | car1_running_blue_racing_car_3d_model_rm.jpg[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | car2_native.glb[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | car2_native_a01fef7f-f086-41ad-a739-f7f894d40ef5_basecolor.jpg[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | car2_native_a01fef7f-f086-41ad-a739-f7f894d40ef5_normal.png[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | car2_native_a01fef7f-f086-41ad-a739-f7f894d40ef5_rm.jpg[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | car2_running.glb[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | car2_running_a01fef7f-f086-41ad-a739-f7f894d40ef5_basecolor.jpg[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | car2_running_a01fef7f-f086-41ad-a739-f7f894d40ef5_normal.png[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | car2_running_a01fef7f-f086-41ad-a739-f7f894d40ef5_rm.jpg[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | 0.jpg[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | 1.jpg[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | 2.jpg[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | 3.jpg[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | 4.jpg[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | 5.jpg[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | 6.jpg[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | 7.jpg[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | emoji.ttf[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | icon.png[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | ui.ttf[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (159 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  49% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  98% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mpreload_reimporting_scene[22m | Started Preparing scenes for reload (1 steps)[39m[0m
+[   0% ] [90m[1mpreload_reimporting_scene[22m | Analyzing scene [empty][39m[0m
+[  50% ] [90m[1mpreload_reimporting_scene[22m | Preparation done.[39m[0m
+[92m[ DONE ][39m [1mpreload_reimporting_scene[22m
+[0m
+[   0% ] [90m[1mreimport[22m | ui.ttf[39m[0m
+[   0% ] [90m[1mreimport[22m | emoji.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | ui.ttf[39m[0m
+[   1% ] [90m[1mreimport[22m | emoji.ttf[39m[0m
+[   2% ] [90m[1mreimport[22m | cheering-female_1.png[39m[0m
+[   3% ] [90m[1mreimport[22m | cheering-female_2.png[39m[0m
+[   3% ] [90m[1mreimport[22m | cheering-female_3.png[39m[0m
+[   4% ] [90m[1mreimport[22m | child-cheering_0.jpg[39m[0m
+[   5% ] [90m[1mreimport[22m | child-cheering_1.jpg[39m[0m
+[   5% ] [90m[1mreimport[22m | child-cheering_2.png[39m[0m
+[   6% ] [90m[1mreimport[22m | child-cheering_3.png[39m[0m
+[   6% ] [90m[1mreimport[22m | low-detail-crowd_0.jpg[39m[0m
+[   7% ] [90m[1mreimport[22m | man-sitting_0.png[39m[0m
+[   8% ] [90m[1mreimport[22m | man-sitting_1.png[39m[0m
+[   8% ] [90m[1mreimport[22m | man-sitting_2.png[39m[0m
+[   9% ] [90m[1mreimport[22m | man-sitting_3.png[39m[0m
+[  10% ] [90m[1mreimport[22m | man-sitting_4.png[39m[0m
+[  10% ] [90m[1mreimport[22m | man-sitting_5.png[39m[0m
+[  11% ] [90m[1mreimport[22m | man-sitting_6.png[39m[0m
+[  11% ] [90m[1mreimport[22m | man-sitting_7.png[39m[0m
+[  12% ] [90m[1mreimport[22m | man-sitting_8.png[39m[0m
+[  13% ] [90m[1mreimport[22m | man-sitting_9.png[39m[0m
+[  13% ] [90m[1mreimport[22m | medium_4.png[39m[0m
+[  14% ] [90m[1mreimport[22m | medium_5.png[39m[0m
+[  15% ] [90m[1mreimport[22m | medium_6.png[39m[0m
+[  15% ] [90m[1mreimport[22m | medium_7.png[39m[0m
+[  16% ] [90m[1mreimport[22m | medium_8.png[39m[0m
+[  16% ] [90m[1mreimport[22m | medium_9.png[39m[0m
+[  17% ] [90m[1mreimport[22m | medium_10.png[39m[0m
+[  18% ] [90m[1mreimport[22m | medium_11.png[39m[0m
+[  18% ] [90m[1mreimport[22m | medium_12.png[39m[0m
+[  19% ] [90m[1mreimport[22m | medium_13.png[39m[0m
+[  20% ] [90m[1mreimport[22m | medium_14.png[39m[0m
+[  20% ] [90m[1mreimport[22m | medium_15.png[39m[0m
+[  21% ] [90m[1mreimport[22m | medium_16.png[39m[0m
+[  21% ] [90m[1mreimport[22m | medium_17.png[39m[0m
+[  22% ] [90m[1mreimport[22m | medium_18.png[39m[0m
+[  23% ] [90m[1mreimport[22m | medium_19.png[39m[0m
+[  23% ] [90m[1mreimport[22m | medium_20.png[39m[0m
+[  24% ] [90m[1mreimport[22m | cheering-female_0.png[39m[0m
+[  25% ] [90m[1mreimport[22m | car1_running_blue_racing_car_3d_model_basecolor.jpg[39m[0m
+[  25% ] [90m[1mreimport[22m | car1_running_blue_racing_car_3d_model_normal.png[39m[0m
+[  26% ] [90m[1mreimport[22m | car1_running_blue_racing_car_3d_model_rm.jpg[39m[0m
+[  26% ] [90m[1mreimport[22m | car2_native_a01fef7f-f086-41ad-a739-f7f894d40ef5_basecolor.jpg[39m[0m
+[  27% ] [90m[1mreimport[22m | car2_native_a01fef7f-f086-41ad-a739-f7f894d40ef5_normal.png[39m[0m
+[  28% ] [90m[1mreimport[22m | car2_native_a01fef7f-f086-41ad-a739-f7f894d40ef5_rm.jpg[39m[0m
+[  28% ] [90m[1mreimport[22m | car2_running_a01fef7f-f086-41ad-a739-f7f894d40ef5_basecolor.jpg[39m[0m
+[  29% ] [90m[1mreimport[22m | car2_running_a01fef7f-f086-41ad-a739-f7f894d40ef5_normal.png[39m[0m
+[  30% ] [90m[1mreimport[22m | car2_running_a01fef7f-f086-41ad-a739-f7f894d40ef5_rm.jpg[39m[0m
+[  30% ] [90m[1mreimport[22m | 0.jpg[39m[0m
+[  31% ] [90m[1mreimport[22m | 1.jpg[39m[0m
+[  31% ] [90m[1mreimport[22m | 2.jpg[39m[0m
+[  32% ] [90m[1mreimport[22m | 3.jpg[39m[0m
+[  33% ] [90m[1mreimport[22m | 4.jpg[39m[0m
+[  33% ] [90m[1mreimport[22m | 5.jpg[39m[0m
+[  34% ] [90m[1mreimport[22m | 6.jpg[39m[0m
+[  35% ] [90m[1mreimport[22m | 7.jpg[39m[0m
+[  35% ] [90m[1mreimport[22m | icon.png[39m[0m
+[  36% ] [90m[1mreimport[22m | man-sitting_10.png[39m[0m
+[  36% ] [90m[1mreimport[22m | man-sitting_11.png[39m[0m
+[  37% ] [90m[1mreimport[22m | man-sitting_12.png[39m[0m
+[  38% ] [90m[1mreimport[22m | man-sitting_13.png[39m[0m
+[  38% ] [90m[1mreimport[22m | man-sitting_14.png[39m[0m
+[  39% ] [90m[1mreimport[22m | sitting-man_0.png[39m[0m
+[  40% ] [90m[1mreimport[22m | sitting-man_1.png[39m[0m
+[  40% ] [90m[1mreimport[22m | sitting-man_2.png[39m[0m
+[  41% ] [90m[1mreimport[22m | sitting-man_3.png[39m[0m
+[  41% ] [90m[1mreimport[22m | car0_native_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_basecolor.jpg[39m[0m
+[  42% ] [90m[1mreimport[22m | car0_native_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_normal.png[39m[0m
+[  43% ] [90m[1mreimport[22m | car0_native_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_rm.jpg[39m[0m
+[  43% ] [90m[1mreimport[22m | car0_running_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_basecolor.jpg[39m[0m
+[  44% ] [90m[1mreimport[22m | car0_running_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_normal.png[39m[0m
+[  45% ] [90m[1mreimport[22m | car0_running_cccf2884-c5e3-411b-aa0d-c5bbfb6a209f_rm.jpg[39m[0m
+[  45% ] [90m[1mreimport[22m | car1_native_blue_racing_car_3d_model_basecolor.jpg[39m[0m
+[  46% ] [90m[1mreimport[22m | car1_native_blue_racing_car_3d_model_normal.png[39m[0m
+[  46% ] [90m[1mreimport[22m | car1_native_blue_racing_car_3d_model_rm.jpg[39m[0m
+[  47% ] [90m[1mreimport[22m | tune.jpg[39m[0m
+[  48% ] [90m[1mreimport[22m | easy_0.png[39m[0m
+[  48% ] [90m[1mreimport[22m | easy_1.png[39m[0m
+[  49% ] [90m[1mreimport[22m | easy_2.png[39m[0m
+[  50% ] [90m[1mreimport[22m | easy_3.png[39m[0m
+[  50% ] [90m[1mreimport[22m | easy_4.png[39m[0m
+[  51% ] [90m[1mreimport[22m | easy_5.png[39m[0m
+[  51% ] [90m[1mreimport[22m | easy_6.png[39m[0m
+[  52% ] [90m[1mreimport[22m | easy_7.png[39m[0m
+[  53% ] [90m[1mreimport[22m | easy_8.png[39m[0m
+[  53% ] [90m[1mreimport[22m | easy_9.png[39m[0m
+[  54% ] [90m[1mreimport[22m | easy_10.png[39m[0m
+[  55% ] [90m[1mreimport[22m | easy_11.png[39m[0m
+[  55% ] [90m[1mreimport[22m | easy_12.png[39m[0m
+[  56% ] [90m[1mreimport[22m | easy_13.png[39m[0m
+[  56% ] [90m[1mreimport[22m | easy_14.png[39m[0m
+[  57% ] [90m[1mreimport[22m | easy_15.png[39m[0m
+[  58% ] [90m[1mreimport[22m | crowd0.png[39m[0m
+[  58% ] [90m[1mreimport[22m | crowd1.png[39m[0m
+[  59% ] [90m[1mreimport[22m | crowd2.png[39m[0m
+[  60% ] [90m[1mreimport[22m | crowd_gen.png[39m[0m
+[  60% ] [90m[1mreimport[22m | menu-crowd.jpg[39m[0m
+[  61% ] [90m[1mreimport[22m | cars.jpg[39m[0m
+[  61% ] [90m[1mreimport[22m | coins.jpg[39m[0m
+[  62% ] [90m[1mreimport[22m | cups.jpg[39m[0m
+[  63% ] [90m[1mreimport[22m | garagePage.jpg[39m[0m
+[  63% ] [90m[1mreimport[22m | map.jpg[39m[0m
+[  64% ] [90m[1mreimport[22m | menu.jpg[39m[0m
+[  65% ] [90m[1mreimport[22m | menu_ultra.jpg[39m[0m
+[  65% ] [90m[1mreimport[22m | missions.jpg[39m[0m
+[  66% ] [90m[1mreimport[22m | profile.jpg[39m[0m
+[  66% ] [90m[1mreimport[22m | resultsPage.jpg[39m[0m
+[  67% ] [90m[1mreimport[22m | settings.jpg[39m[0m
+[  68% ] [90m[1mreimport[22m | shop.jpg[39m[0m
+[  68% ] [90m[1mreimport[22m | hard_9.png[39m[0m
+[  69% ] [90m[1mreimport[22m | hard_10.png[39m[0m
+[  70% ] [90m[1mreimport[22m | hard_11.png[39m[0m
+[  70% ] [90m[1mreimport[22m | hard_12.png[39m[0m
+[  71% ] [90m[1mreimport[22m | hard_13.png[39m[0m
+[  71% ] [90m[1mreimport[22m | hard_14.png[39m[0m
+[  72% ] [90m[1mreimport[22m | hard_15.png[39m[0m
+[  73% ] [90m[1mreimport[22m | hard_16.png[39m[0m
+[  73% ] [90m[1mreimport[22m | hard_17.png[39m[0m
+[  74% ] [90m[1mreimport[22m | hard_18.png[39m[0m
+[  75% ] [90m[1mreimport[22m | hard_19.png[39m[0m
+[  75% ] [90m[1mreimport[22m | hard_20.png[39m[0m
+[  76% ] [90m[1mreimport[22m | hard_21.png[39m[0m
+[  76% ] [90m[1mreimport[22m | medium_0.png[39m[0m
+[  77% ] [90m[1mreimport[22m | medium_1.png[39m[0m
+[  78% ] [90m[1mreimport[22m | medium_2.png[39m[0m
+[  78% ] [90m[1mreimport[22m | medium_3.png[39m[0m
+[  79% ] [90m[1mreimport[22m | easy_16.png[39m[0m
+[  80% ] [90m[1mreimport[22m | easy_17.png[39m[0m
+[  80% ] [90m[1mreimport[22m | easy_18.png[39m[0m
+[  81% ] [90m[1mreimport[22m | hard_0.png[39m[0m
+[  81% ] [90m[1mreimport[22m | hard_1.png[39m[0m
+[  82% ] [90m[1mreimport[22m | hard_2.png[39m[0m
+[  83% ] [90m[1mreimport[22m | hard_3.png[39m[0m
+[  83% ] [90m[1mreimport[22m | hard_4.png[39m[0m
+[  84% ] [90m[1mreimport[22m | hard_5.png[39m[0m
+[  85% ] [90m[1mreimport[22m | hard_6.png[39m[0m
+[  85% ] [90m[1mreimport[22m | ui.ttf[39m[0m
+[  86% ] [90m[1mreimport[22m | emoji.ttf[39m[0m
+[  86% ] [90m[1mreimport[22m | cheering-female_1.png[39m[0m
+[  87% ] [90m[1mreimport[22m | cheering-female_2.png[39m[0m
+[  88% ] [90m[1mreimport[22m | cheering-female_3.png[39m[0m
+[  88% ] [90m[1mreimport[22m | child-cheering_0.jpg[39m[0m
+[  89% ] [90m[1mreimport[22m | child-cheering_1.jpg[39m[0m
+[  90% ] [90m[1mreimport[22m | child-cheering_2.png[39m[0m
+[  90% ] [90m[1mreimport[22m | car0_native.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  91% ] [90m[1mreimport[22m | easy.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: Condition "vertex_num <= 0" is true. Returning: ERR_INVALID_DECLARATION
+   at: _parse_meshes (modules/gltf/gltf_document.cpp:1519)
+ERROR: Condition "err != OK" is true. Returning: ERR_PARSE_ERROR
+   at: _parse_gltf_state (modules/gltf/gltf_document.cpp:6993)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: _parse (modules/gltf/gltf_document.cpp:6545)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_file (modules/gltf/gltf_document.cpp:7177)
+[92m[ DONE ][39m [1mimport[22m
+[0m
+ERROR: Error importing 'res://assets/circuits/easy.glb'.
+   at: _reimport_file (editor/file_system/editor_file_system.cpp:3054)
+[  91% ] [90m[1mreimport[22m | hard.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: Condition "vertex_num <= 0" is true. Returning: ERR_INVALID_DECLARATION
+   at: _parse_meshes (modules/gltf/gltf_document.cpp:1519)
+ERROR: Condition "err != OK" is true. Returning: ERR_PARSE_ERROR
+   at: _parse_gltf_state (modules/gltf/gltf_document.cpp:6993)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: _parse (modules/gltf/gltf_document.cpp:6545)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_file (modules/gltf/gltf_document.cpp:7177)
+[92m[ DONE ][39m [1mimport[22m
+[0m
+ERROR: Error importing 'res://assets/circuits/hard.glb'.
+   at: _reimport_file (editor/file_system/editor_file_system.cpp:3054)
+[  92% ] [90m[1mreimport[22m | medium.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: glTF import: Invalid accessor count 0 for accessor. Accessor count must be greater than 0.
+   at: from_dictionary (modules/gltf/structures/gltf_accessor.cpp:1725)
+ERROR: Condition "vertex_num <= 0" is true. Returning: ERR_INVALID_DECLARATION
+   at: _parse_meshes (modules/gltf/gltf_document.cpp:1519)
+ERROR: Condition "err != OK" is true. Returning: ERR_PARSE_ERROR
+   at: _parse_gltf_state (modules/gltf/gltf_document.cpp:6993)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: _parse (modules/gltf/gltf_document.cpp:6545)
+ERROR: Condition "err != OK" is true. Returning: err
+   at: append_from_file (modules/gltf/gltf_document.cpp:7177)
+[92m[ DONE ][39m [1mimport[22m
+[0m
+ERROR: Error importing 'res://assets/circuits/medium.glb'.
+   at: _reimport_file (editor/file_system/editor_file_system.cpp:3054)
+[  93% ] [90m[1mreimport[22m | car0_running.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  93% ] [90m[1mreimport[22m | man-sitting.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  94% ] [90m[1mreimport[22m | low-detail-crowd.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  95% ] [90m[1mreimport[22m | car1_native.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  95% ] [90m[1mreimport[22m | sitting-man.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  96% ] [90m[1mreimport[22m | car2_running.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  96% ] [90m[1mreimport[22m | child-cheering.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  97% ] [90m[1mreimport[22m | car2_native.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  98% ] [90m[1mreimport[22m | cheering-female.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+WARNING: Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.
+     at: _parse_materials (modules/gltf/gltf_document.cpp:2963)
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  98% ] [90m[1mreimport[22m | car1_running.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  99% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (159 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+cannot connect to daemon at tcp:5037: Connection refused
