@@ -1,0 +1,306 @@
+name: Midmar Godot Android v0.14
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Publish signed APK to the new release godot-v0.14'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: midmar-godot-android-qa
+  cancel-in-progress: false
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    env:
+      SIGNER_SHA256: 8329e65eb0e5bb2ef09f973e5b36b50a12c78fc17b43e7ed57bf9fbb045568f7
+      LEGACY_URL: https://github.com/ghazy20/midmar-elkobar-game/releases/download/web-v0.4.3/midmar-al-kibar-3d-v0.4.3-debug.apk
+      LEGACY_SHA256: 98d35c5153c1ca3fdbb10a2fbc6129d90f6ccfaf065aed91817aae7383c7714a
+      HTML_SHA256: 864805e7ee84024f4a6df86b63c9d86f13266678e7a0dc876715697412b6c781
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Verify and fetch native build inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          # The source bundle carries the two original .ogv videos, so it is uploaded as ordered parts.
+          cat "$GITHUB_WORKSPACE"/godot/midmar-godot-v056-source.zip.part-00 \
+              "$GITHUB_WORKSPACE"/godot/midmar-godot-v056-source.zip.part-01 \
+              "$GITHUB_WORKSPACE"/godot/midmar-godot-v056-source.zip.part-02 > src.zip
+          echo 'a6bf4615afb2ab5de6f145dca2c7cabea02db476a26e684f8e2517cca50ce298  src.zip' | sha256sum -c
+          mkdir -p midmar/out midmar/evidence
+          cd midmar
+          unzip -q "$RUNNER_TEMP/src.zip"
+          # Newer work on top of the full source, applied in order. Each overlay is a partial zip
+          # of the files that changed; hashes pin exactly which overlays this build contains.
+          apply_overlay() {
+            v="$1"; want="$2"
+            cat "$GITHUB_WORKSPACE"/godot/midmar-godot-"$v"-overlay.zip.b64.part-* > "$RUNNER_TEMP/$v.b64"
+            base64 -d "$RUNNER_TEMP/$v.b64" > "$RUNNER_TEMP/$v.zip"
+            echo "$want  $RUNNER_TEMP/$v.zip" | sha256sum -c
+            unzip -oq "$RUNNER_TEMP/$v.zip" -d .
+          }
+          apply_overlay v059 f8033811b22ca208e1d791f8fb5c5af5b69f0d299a0ff17828b3a5f5559b31af
+          apply_overlay v060 e3ac26d120c06d6ebbc2fd35a6fe27e3493fb1fedaa6b8c4ce646913acaaa761
+          apply_overlay v061 96b529351aa6484ad817d20f4e5f69a9c113a14a73b07c481f79e9f0e9a677db
+          apply_overlay v062 3c68ff1b78ec2c3be88c11a81e4401c42c96ad96712560084c27a9de0425721a
+          apply_overlay v063 931c47e61035bb549959e34b2e8e8da79265ba1a1377b315696daac6c20d4a78
+          apply_overlay v064 75f7b060f2d4a6f0b41d13fef64524a993347a56c46c34df67e5c8dae4d585eb
+          apply_overlay v065 cf069557e9d3945fd95e661041d5fa377eb39e1bd65420398fabefa61b403bf8
+          apply_overlay v066 d5d3e88688f97441b25b3f1cfa52273458656b28aa0b0ca9c284eb2214d16c80
+          apply_overlay v067 79e94b8c528f69d58ab7d67307fa9c4dea5323893f32c1e3b2f01a5f8abadf34
+          # v068 must be the last overlay: it replaces circuit_build.gd for the walled lanes.
+          apply_overlay v068 e40f127b3e35c727270a8a1e95431685f70889aa5b53e1180d160680ca39d043
+          # v069 lands last: phone UI fixes (contain-fit art, working back button, race start fix, faster pages).
+          apply_overlay v069 3115ada1313a22f1aba804c1df3ecc0c1b54522e3934e11257a96050ae38e255
+          # v070 lands last: full-bleed art shader (contain + clamped edge), safe-area aware UI.
+          apply_overlay v070 44106baf567c9f54aa4e494056c126d03b2233ed7ff71f32646de4107dddcc5f
+          # v071 lands last: five phone-test fixes (RTL hit rects, crowd clearance, camera, lag, edge fill).
+          apply_overlay v071 ba96762f070e72075beff5451214a00e24416fc3ba15999e00bf7414e3b9a090
+          # v072 lands last: crowd outside the barrier, adaptive quality, LTR buttons, camera corridor.
+          apply_overlay v072 1f02a4493e372879ca84a676ada1cf6949fb6222ca0dbc623bfe4f3a587920dd
+          # v073 lands last: corrects v072 (crowd back in sight, approved chase camera restored).
+          apply_overlay v073 ff8d6ba98f6eb15a7dfe00c3157b0acb80f6ab44a0cd169cf204dac92c6453dc
+          # v074 adds wheel-contact seating; v075 restores the approved phone layout/crowd/camera.
+          apply_overlay v074 2d69f22fc8751ca8ca6d1c6c0a2db62afdf8f4e361118bae3042ac57dd0e7a4d
+          apply_overlay v075 8dbb1cebfd9cf7f59410de53260fe431103d3159bc05c2bb8dd377fedb8ea035
+          # v077 includes v076 gameplay fixes, then adds the QA-only modes for the checked repairs.
+          apply_overlay v077 a432bd58ae3b3cfc25adc7da8af7545f9cff12b5400883cd41c4c77372671916
+          # v078 keeps the v077 fixes and adds the city-map crowd/track clearance change.
+          apply_overlay v078 23052ea8a60669da3f74ffe4c15b97b28d695aea57974a23df2331c3c0235a59
+          test -f project/CHANGES-v073.txt
+          test -f project/CHANGES-v074.txt
+          test -f project/CHANGES-v075.txt
+          test -f project/CHANGES-v077.txt
+          test -f project/CHANGES-v078.txt
+          grep -Fq 'func _bridge_clear' project/race.gd
+          grep -Fq 'var dst=pp-t*6.2+n*.5+Vector3.UP*2.85' project/race.gd
+          grep -Fq 'func _crowd_reaction' project/race.gd
+          grep -Fq 'if "--qa-zones-all" in args:' project/main.gd
+          grep -Fq 'if "--qa-underpass" in args:' project/main.gd
+          python3 -m json.tool project/assets/data.json > /dev/null
+          grep -Fq 'const CROWD_CLEAR = 23.0' project/circuit_build.gd
+          grep -Fq 'const CROWD_MIN = 21.5' project/circuit_build.gd
+          grep -Fq 'for dist in [CROWD_CLEAR,26.0,29.0,32.0]:' project/circuit_build.gd
+          grep -Fq 'if _nearest_center(coords,cand)>=CROWD_MIN+extra:' project/circuit_build.gd
+          grep -Fq 'if not spot_ok:continue' project/circuit_build.gd
+          grep -Fq 'const CROWD_MAX = 48' project/circuit_build.gd
+          grep -Fq 'node.scale=Vector3.ONE*3.7' project/circuit_build.gd
+          grep -Fq 'mi.visibility_range_end=120.0' project/circuit_build.gd
+          grep -Fq 'Contain transform' project/main.gd
+          grep -Fq 'LAYOUT_DIRECTION_LTR' project/main.gd
+          grep -Fq 'edge_l' project/art.gdshader
+          grep -Fq 'cam.position=pp-pt*8.2+n*.55+Vector3.UP*3.4' project/race.gd
+          grep -Fq 'var deck_y=(pf.y+pr.y)*0.5' project/race.gd
+          grep -q 'CROWD_CLEAR = 23.0' project/circuit_build.gd
+          test -f project/CHANGES-v072.txt
+          grep -q 'LAYOUT_DIRECTION_LTR' project/main.gd
+          grep -q 'CROWD_MIN' project/circuit_build.gd
+          grep -q 'edge_l' project/art.gdshader
+          test -f project/CHANGES-v071.txt
+          grep -q 'LAYOUT_DIRECTION_LTR' project/main.gd
+          grep -q 'CROWD_CLEAR' project/circuit_build.gd
+          test -s project/art.gdshader
+          grep -q 'edge_l' project/art.gdshader
+          grep -q 'safe_rect' project/main.gd
+          test -f project/CHANGES-v069-ui.txt
+          grep -q 'quit_on_go_back=false' project/project.godot
+          grep -q 'art_cache' project/main.gd
+          grep -q 'NOTIFICATION_WM_GO_BACK_REQUEST' project/main.gd
+          test "$(ls project/assets/crowd/*.glb | wc -l)" = "5"
+          test -f project/assets/crowd/CREDITS.txt
+          grep -q 'LANE_H' project/circuit_build.gd
+          grep -q 'crowd_spots' project/circuit_build.gd
+          # Android needs a higher versionCode to install over the previous build.
+          sed -i -E 's|^version/code=[0-9]+$|version/code=48|; s|^version/name="[^"-]+"$|version/name="0.7.2"|; s|^version/name="[^"]*-qa"$|version/name="0.7.2-qa"|' project/export_presets.cfg
+          test "$(grep -c '^version/code=48$' project/export_presets.cfg)" = "3"
+          test "$(grep -c '^version/name="0.7.2"$' project/export_presets.cfg)" = "2"
+          test "$(grep -c '^version/name="0.7.2-qa"$' project/export_presets.cfg)" = "1"
+          sha256sum project/main.gd project/circuit_build.gd project/race.gd project/art.gdshader project/project.godot project/export_presets.cfg project/assets/data.json project/CHANGES-v075.txt project/CHANGES-v077.txt project/CHANGES-v078.txt | tee evidence/source-files.sha256
+          curl --fail --location --silent --show-error --retry 2 "$LEGACY_URL" -o legacy.apk
+          echo "$LEGACY_SHA256  legacy.apk" | sha256sum -c
+          unzip -p legacy.apk assets/midmar-al-kibar-3d.html > source.html
+          echo "$HTML_SHA256  source.html" | sha256sum -c
+          python3 - <<'PY'
+          from pathlib import Path
+          from base64 import b64decode
+          import re
+          html = Path('source.html').read_text()
+          for name, vid in [('splash','splashVideo'), ('race','flowVideo')]:
+              encoded = re.search('id="'+vid+'" src="data:video/mp4;base64,([A-Za-z0-9+/=]+)"', html).group(1)
+              Path(name+'.mp4').write_bytes(b64decode(encoded, validate=True))
+          PY
+          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          mkdir -p project/assets/media
+          for name in splash race; do
+            ffmpeg -hide_banner -loglevel error -i "$name.mp4" -c:v libtheora -q:v 7 -c:a libvorbis -q:a 5 "project/assets/media/$name.ogv"
+          done
+          base=https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable
+          curl -fsSL --retry 2 "$base/Godot_v4.6.1-stable_linux.x86_64.zip" -o editor.zip
+          curl -fsSL --retry 2 "$base/Godot_v4.6.1-stable_export_templates.tpz" -o templates.zip
+          echo 'cecd0cb6b55e931318a9d7237dc4197d69ea914966787a454808523626e2789f  editor.zip' | sha256sum -c
+          echo 'e6d372afd4fdfaae9571eb5e3568afcd96ce6db9a569244034154faf0ac69875  templates.zip' | sha256sum -c
+          unzip -q editor.zip
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.6.1.stable" "$HOME/.config/godot"
+          unzip -jq templates.zip templates/android_release.apk templates/android_debug.apk -d "$HOME/.local/share/godot/export_templates/4.6.1.stable"
+          javahome="${JAVA_HOME_17_X64:-${JAVA_HOME:-}}"
+          test -x "$javahome/bin/java"
+          export JAVA_HOME="$javahome"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk"
+          sdk_bin="$sdk/cmdline-tools/latest/bin"
+          if [ ! -x "$sdk_bin/sdkmanager" ]; then
+            found=$(find "$sdk/cmdline-tools" -path '*/bin/sdkmanager' -type f -print -quit 2>/dev/null || true)
+            if [ -n "$found" ]; then sdk_bin=$(dirname "$found"); else
+              curl -fsSL --retry 2 https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip -o sdkcli.zip
+              echo '004febf4fc1c08a429c3a8bb9811ce5b48c69652  sdkcli.zip' | sha1sum -c
+              unzip -q sdkcli.zip -d sdkcli
+              mkdir -p "$RUNNER_TEMP/midmar/sdk-bin"
+              mv sdkcli/cmdline-tools "$RUNNER_TEMP/midmar/sdk-bin/latest"
+              sdk_bin="$RUNNER_TEMP/midmar/sdk-bin/latest/bin"
+            fi
+          fi
+          export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
+          printf '%s\n' "$sdk_bin" "$sdk/platform-tools" "$sdk/emulator" >> "$GITHUB_PATH"
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\nJAVA_HOME=%s\n' "$sdk" "$sdk" "$javahome" >> "$GITHUB_ENV"
+          set +o pipefail
+          yes | "$sdk_bin/sdkmanager" --sdk_root="$sdk" --licenses > evidence/sdk-licenses.log 2>&1 || true
+          set -o pipefail
+          "$sdk_bin/sdkmanager" --sdk_root="$sdk" --install 'platform-tools' 'build-tools;35.0.0' 'platforms;android-35'
+          "$sdk_bin/sdkmanager" --version | tee evidence/sdk-version.log
+          cat > "$HOME/.config/godot/editor_settings-4.6.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$javahome"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          SETTINGS
+      - name: Export Android candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/midmar"
+          godot=./Godot_v4.6.1-stable_linux.x86_64
+          "$godot" --headless --editor --import --path project > evidence/import.log 2>&1
+          ! grep -E 'SCRIPT ERROR|Parse Error|Error importing' evidence/import.log
+          # Fallback APK: 64-bit and 32-bit ARM. No x86_64 (emulator-only, pure waste on a phone).
+          sed -i '/^\[preset\.1\.options\]/,/^\[preset\.2\]/{s/^architectures\/armeabi-v7a=false$/architectures\/armeabi-v7a=true/;}' project/export_presets.cfg
+          preset1="$(sed -n '/^\[preset\.1\.options\]/,/^\[preset\.2\]/p' project/export_presets.cfg)"
+          echo "$preset1" | grep -q '^architectures/arm64-v8a=true$'
+          echo "$preset1" | grep -q '^architectures/armeabi-v7a=true$'
+          ! echo "$preset1" | grep -q '^architectures/x86_64=true$'
+          adb start-server > evidence/adb-server.log 2>&1 || true
+          set +e
+          "$godot" --headless --path project --export-debug 'Android Update Unsigned' update-unsigned.apk > evidence/export.log 2>&1
+          rc=$?
+          set -e
+          tail -n 6 evidence/export.log
+          echo "export exit code $rc"
+          # Godot resolves the export path relative to the project directory.
+          if [ ! -s project/update-unsigned.apk ]; then
+            echo "::error::export produced no project/update-unsigned.apk"
+            find . -maxdepth 3 -name '*.apk' -printf '%p %s\n' | head -20
+            exit 1
+          fi
+          mv project/update-unsigned.apk update-unsigned.apk
+          ls -l update-unsigned.apk
+          aapt2_bin="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          "$aapt2_bin" dump badging update-unsigned.apk > evidence/badging.txt 2>&1 || true
+          grep -E "^package: name='com.ghazy.midmaralkibar' versionCode='48' versionName='0.7.2'" evidence/badging.txt || {
+            echo "::error::APK badging mismatch"
+            head -3 evidence/badging.txt
+            exit 1
+          }
+          native=$(grep '^native-code:' evidence/badging.txt || true)
+          echo "$native"
+          for abi in arm64-v8a armeabi-v7a; do
+            case "$native" in *"'$abi'"*) ;; *) echo "::error::ABI $abi missing from APK: $native"; exit 1;; esac
+          done
+          case "$native" in *"'x86_64'"*) echo "::error::x86_64 must not be in the shipped APK: $native"; exit 1;; esac
+      - name: Sign with existing project key and verify certificate
+        shell: bash
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/midmar"
+          if [ -z "${KS_B64:-}" ] || [ -z "${KS_PASS:-}" ]; then
+            echo "::error::KEYSTORE_BASE64 and KEYSTORE_PASSWORD Actions secrets are required"
+            exit 1
+          fi
+          test -n "${KS_B64:-}" -a -n "${KS_PASS:-}"
+          export KS_PASS
+          umask 077
+          key=$(mktemp /dev/shm/midmar-keystore.XXXXXXXX)
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KS_B64" | base64 -d > "$key"
+          unset KS_B64
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" sign --ks "$key" --ks-key-alias midmar --ks-pass env:KS_PASS --key-pass env:KS_PASS \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out out/midmar-godot-update.apk update-unsigned.apk
+          "$signer" verify --print-certs --verbose out/midmar-godot-update.apk | tee out/apksigner-verify.txt
+          # v1 (JAR) cannot be produced for this APK: apksigner leaves part of the tree out of
+          # META-INF/MANIFEST.MF, so v1 verifies false even with a throwaway key. Android 7+ (minSdk 24)
+          # verifies with v2/v3, which do verify. The v1 result is recorded, not asserted.
+          grep -E 'Verified using v[0-9.]+ scheme' out/apksigner-verify.txt || true
+          grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' out/apksigner-verify.txt
+          grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' out/apksigner-verify.txt
+          grep -F "certificate SHA-256 digest: $SIGNER_SHA256" out/apksigner-verify.txt
+          "$signer" verify --print-certs legacy.apk | grep -F "certificate SHA-256 digest: $SIGNER_SHA256"
+          sha256sum out/midmar-godot-update.apk | tee out/SHA256SUMS
+          md5sum out/midmar-godot-update.apk | tee out/MD5SUMS
+          ls -l out/
+      - name: Store signed Android candidate
+        # Published before the emulator runs: the deliverable must not depend on emulator luck.
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: midmar-godot-signed-apk
+          path: ${{ runner.temp }}/midmar/out
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+      - name: Publish signed APK to new release godot-v0.14
+        # A unique tag per build; refuse tag collisions and never clobber an earlier APK.
+        if: always() && (inputs.publish_release == true || inputs.publish_release == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/midmar"
+          tag=godot-v0.14
+          asset=out/midmar-godot-v0.14.apk
+          test -s out/midmar-godot-update.apk
+          cp out/midmar-godot-update.apk "$asset"
+          md5sum "$asset" | tee out/MD5SUMS.release
+          set +e
+          git -C "$GITHUB_WORKSPACE" ls-remote --exit-code origin "refs/tags/$tag" > evidence/tag-check.txt
+          tag_status=$?
+          set -e
+          if [ "$tag_status" -eq 0 ]; then
+            echo "::error::Tag $tag already exists; refusing to overwrite"
+            exit 1
+          elif [ "$tag_status" -ne 2 ]; then
+            echo "::error::Could not verify that tag $tag is absent (git ls-remote exit $tag_status)"
+            exit 1
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "::error::Release $tag already exists; refusing to overwrite"
+            exit 1
+          fi
+          cp evidence/source-files.sha256 out/source-files.sha256
+          gh release create "$tag" "$asset" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Midmar Godot v0.14" \
+            --notes "نسخة Godot للاختبار" \
+            --latest=false
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,assets --jq '.url, .tagName, (.assets[] | "\(.name) \(.size)")'
