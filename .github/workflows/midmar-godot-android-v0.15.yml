@@ -83,7 +83,7 @@ jobs:
           test -f project/CHANGES-v078.txt
           test -f project/CHANGES-v079.txt
           grep -Fq 'func _bridge_clear' project/race.gd
-          grep -Fq 'var dst=pp-t*6.2+n*.5+Vector3.UP*2.85' project/race.gd
+          grep -Fq 'var dst=pp-t*7.8+n*.35+Vector3.UP*3.7' project/race.gd
           grep -Fq 'func _crowd_reaction' project/race.gd
           grep -Fq 'if "--qa-zones-all" in args:' project/main.gd
           grep -Fq 'if "--qa-underpass" in args:' project/main.gd
@@ -94,7 +94,6 @@ jobs:
           grep -Fq 'if _nearest_center(coords,cand)>=CROWD_MIN+extra:' project/circuit_build.gd
           grep -Fq 'if not spot_ok:continue' project/circuit_build.gd
           grep -Fq 'actor.position.y=0.0' project/race.gd
-          grep -Fq 'var dst=pp-t*7.8+n*.35+Vector3.UP*3.7' project/race.gd
           grep -Fq 'vp.scaling_3d_scale=[0.5,0.62,0.75][level]' project/race.gd
           grep -Fq 'if _crowd_t2>=0.12:' project/race.gd
           grep -Fq 'if _hud_t>=0.1:' project/race.gd
