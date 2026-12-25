@@ -111,7 +111,7 @@ jobs:
           grep -Fq 'var cover_w=100.;var cover_h=100.' project/main.gd
           grep -Fq 'const CROWD_MAX = 14' project/circuit_build.gd
           grep -Fq 'node.scale=Vector3.ONE*2.1' project/circuit_build.gd
-          grep -Fq 'mi.visibility_range_end=70.0' project/circuit_build.gd
+          grep -Fq 'mmi.visibility_range_end=340.0' project/circuit_build.gd
           grep -Fq 'Contain transform' project/main.gd
           grep -Fq 'LAYOUT_DIRECTION_LTR' project/main.gd
           grep -Fq 'edge_l' project/art.gdshader
@@ -135,7 +135,7 @@ jobs:
           test "$(ls project/assets/crowd/*.glb | wc -l)" = "5"
           test -f project/assets/crowd/CREDITS.txt
           grep -q 'LANE_H' project/circuit_build.gd
-          grep -q 'crowd_spots' project/circuit_build.gd
+          grep -Fq '_crowd(root,spots,coords)' project/circuit_build.gd
           # Android needs a higher versionCode to install over the previous build.
           sed -i -E 's|^version/code=[0-9]+$|version/code=50|; s|^version/name="[^"-]+"$|version/name="0.7.6"|; s|^version/name="[^"]*-qa"$|version/name="0.7.6-qa"|' project/export_presets.cfg
           test "$(grep -c '^version/code=50$' project/export_presets.cfg)" = "3"
