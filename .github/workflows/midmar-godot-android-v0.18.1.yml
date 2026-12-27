@@ -246,22 +246,16 @@ jobs:
           fi
           mv project/update-unsigned.apk update-unsigned.apk
           ls -l update-unsigned.apk
-          # Check the exported Android PCK itself, not just the source scene files.
-          python3 - <<'PYCHK'
-          from zipfile import ZipFile
-          import re
-          with ZipFile("update-unsigned.apk") as apk:
-              pcks=[n for n in apk.namelist() if n.endswith("main.pck")]
-              if not pcks:
-                  raise SystemExit("::error::No embedded main.pck found in APK")
-              pck=apk.read(pcks[0])
-          for circuit in ("easy","medium","hard"):
-              pattern=rb"\.godot/imported/"+circuit.encode()+rb"\.glb-[A-Za-z0-9_-]+\.scn"
-              matches=set(re.findall(pattern,pck))
-              if not matches:
-                  raise SystemExit(f"::error::Imported {circuit} circuit scene missing from embedded PCK")
-              print(f"PCK verified: {circuit}: {sorted(matches)[0].decode()}")
-          PYCHK
+          # Godot embeds its Android resources in assets/assets.sparsepck.
+          unzip -p update-unsigned.apk assets/assets.sparsepck > evidence/assets.sparsepck
+          test -s evidence/assets.sparsepck
+          for circuit in easy medium hard; do
+            grep -aEq "\.godot/imported/${circuit}\.glb-[[:xdigit:]]+\.scn" evidence/assets.sparsepck || {
+              echo "::error::Imported circuit scene missing from APK PCK: $circuit"
+              exit 1
+            }
+            echo "PCK verified: $circuit"
+          done
           aapt2_bin="$ANDROID_HOME/build-tools/35.0.0/aapt2"
           "$aapt2_bin" dump badging update-unsigned.apk > evidence/badging.txt 2>&1 || true
           grep -E "^package: name='com.ghazy.midmaralkibar' versionCode='54' versionName='0.7.9'" evidence/badging.txt || {
