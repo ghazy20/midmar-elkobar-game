@@ -1,9 +1,9 @@
-name: Midmar Godot Android v0.17
+name: Midmar Godot Android v0.18
 on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: 'Publish signed APK to the new release godot-v0.17'
+        description: 'Publish signed APK to the new release godot-v0.18'
         type: boolean
         default: true
 permissions:
@@ -80,6 +80,7 @@ jobs:
           apply_overlay v080 30057d8e9878ffaf67d0a5e92e3e34c5ee72558d8db4dea75cf0545d69e76263
           apply_overlay v081 5f1228e032167c246b656e9d7171fe88abfcba0fb29663fa2d9ceecec8768513
           apply_overlay v082 b83ad7dd38b9219b85ec187b74a85ef9b1062e579c08caa5b7cfef14bcfef13f
+          apply_overlay v083 70a1c6c3dae7d854afe82bf305b5a8e5c9838ea701db8716941c4a5c6605d927
           test -f project/CHANGES-v073.txt
           test -f project/CHANGES-v074.txt
           test -f project/CHANGES-v075.txt
@@ -148,10 +149,10 @@ jobs:
           grep -q 'LANE_H' project/circuit_build.gd
           grep -Fq '_crowd(root,spots,coords)' project/circuit_build.gd
           # Android needs a higher versionCode to install over the previous build.
-          sed -i -E 's|^version/code=[0-9]+$|version/code=52|; s|^version/name="[^"-]+"$|version/name="0.7.7"|; s|^version/name="[^"]*-qa"$|version/name="0.7.7-qa"|' project/export_presets.cfg
-          test "$(grep -c '^version/code=52$' project/export_presets.cfg)" = "3"
-          test "$(grep -c '^version/name="0.7.7"$' project/export_presets.cfg)" = "2"
-          test "$(grep -c '^version/name="0.7.7-qa"$' project/export_presets.cfg)" = "1"
+          sed -i -E 's|^version/code=[0-9]+$|version/code=53|; s|^version/name="[^"-]+"$|version/name="0.7.8"|; s|^version/name="[^"]*-qa"$|version/name="0.7.8-qa"|' project/export_presets.cfg
+          test "$(grep -c '^version/code=53$' project/export_presets.cfg)" = "3"
+          test "$(grep -c '^version/name="0.7.8"$' project/export_presets.cfg)" = "2"
+          test "$(grep -c '^version/name="0.7.8-qa"$' project/export_presets.cfg)" = "1"
           sha256sum project/main.gd project/circuit_build.gd project/race.gd project/art.gdshader project/project.godot project/export_presets.cfg project/assets/data.json project/CHANGES-v075.txt project/CHANGES-v077.txt project/CHANGES-v078.txt project/CHANGES-v079.txt project/CHANGES-v080.txt project/CHANGES-v081.txt project/CHANGES-v082.txt project/outdoor_sky.gdshader project/kenney_tint.gdshader project/arena_finish.gdshader project/assets/arena/kenney/racing-tree-small.glb | tee evidence/source-files.sha256
           curl --fail --location --silent --show-error --retry 2 "$LEGACY_URL" -o legacy.apk
           echo "$LEGACY_SHA256  legacy.apk" | sha256sum -c
@@ -241,7 +242,7 @@ jobs:
           ls -l update-unsigned.apk
           aapt2_bin="$ANDROID_HOME/build-tools/35.0.0/aapt2"
           "$aapt2_bin" dump badging update-unsigned.apk > evidence/badging.txt 2>&1 || true
-          grep -E "^package: name='com.ghazy.midmaralkibar' versionCode='52' versionName='0.7.7'" evidence/badging.txt || {
+          grep -E "^package: name='com.ghazy.midmaralkibar' versionCode='53' versionName='0.7.8'" evidence/badging.txt || {
             echo "::error::APK badging mismatch"
             head -3 evidence/badging.txt
             exit 1
@@ -297,7 +298,7 @@ jobs:
           retention-days: 7
           compression-level: 0
           if-no-files-found: error
-      - name: Publish signed APK to new release godot-v0.17
+      - name: Publish signed APK to new release godot-v0.18
         # A unique tag per build; refuse tag collisions and never clobber an earlier APK.
         if: always() && (inputs.publish_release == true || inputs.publish_release == 'true')
         env:
@@ -306,8 +307,8 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/midmar"
-          tag=godot-v0.17
-          asset=out/midmar-godot-v0.17.apk
+          tag=godot-v0.18
+          asset=out/midmar-godot-v0.18.apk
           test -s out/midmar-godot-update.apk
           cp out/midmar-godot-update.apk "$asset"
           md5sum "$asset" | tee out/MD5SUMS.release
@@ -330,7 +331,7 @@ jobs:
           gh release create "$tag" "$asset" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Midmar Godot v0.17" \
+            --title "Midmar Godot v0.18" \
             --notes "نسخة Godot للاختبار" \
             --latest=false
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url,tagName,assets --jq '.url, .tagName, (.assets[] | "\(.name) \(.size)")'
